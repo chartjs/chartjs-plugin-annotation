@@ -40,6 +40,10 @@ const chart = new Chart('id', {
           }
         }, {
           type: 'box',
+          xMin: () => undefined,
+          xMax: () => undefined,
+          yMin: () => undefined,
+          yMax: () => undefined,
           backgroundColor: 'red',
           borderColor: (ctx, options) => options.type === 'box' ? 'red' : 'green',
         }
