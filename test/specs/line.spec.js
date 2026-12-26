@@ -1,6 +1,18 @@
 describe('Line annotation', function() {
   describe('auto', jasmine.fixtures('line'));
 
+  it('should resolve the line cap style independently of the label', function() {
+    const chart = window.scatterChart(10, 10, {
+      defaultLine: {type: 'line', scaleID: 'y', value: 2, label: {borderCapStyle: 'round'}},
+      straight: {type: 'line', scaleID: 'y', value: 5, borderCapStyle: 'round'},
+      curved: {type: 'line', scaleID: 'y', value: 8, curve: true, borderCapStyle: () => 'square'}
+    });
+    const lines = window.getAnnotationElements(chart);
+
+    expect(lines.map(line => line.options.borderCapStyle)).toEqual(['butt', 'round', 'square']);
+    expect(lines[0].label.options.borderCapStyle).toBe('round');
+  });
+
   describe('inRange', function() {
     const annotation1 = {
       type: 'line',

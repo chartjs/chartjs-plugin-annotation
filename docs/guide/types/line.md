@@ -52,6 +52,7 @@ The following options are available for line annotations.
 | Name | Type | [Scriptable](../options.md#scriptable-options) | Default
 | ---- | ---- | :----: | ----
 | [`arrowHeads`](#arrow-heads) | `{start: object, end:object}` | Yes |
+| [`borderCapStyle`](#styling) | `string` | Yes | `'butt'`
 | [`borderWidth`](#styling) | `number` | Yes | `2`
 | [`controlPoint`](#general) | `number` \| `string` \| `{x: number | string, y: number | string}` | Yes | `{y:'-50%'}`
 | [`curve`](#general) | `boolean` | Yes | `false`
@@ -105,6 +106,7 @@ If `scaleID` is unset, then `xScaleID` and `yScaleID` are used to draw a line fr
 
 | Name | Description
 | ---- | ----
+| `borderCapStyle` | Shape of the line ends and dash ends. Accepts `'butt'`, `'round'` or `'square'`. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineCap).
 | `borderColor` | Stroke color.
 | `borderDash` | Length and spacing of dashes. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setLineDash).
 | `borderDashOffset` | Offset for line dashes. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineDashOffset).
