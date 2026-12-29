@@ -1,6 +1,6 @@
 import {addRoundedRectPath, isArray, isNumber, toFont, toPadding, toTRBLCorners, toRadians, PI, TAU, HALF_PI, QUARTER_PI, TWO_THIRDS_PI, RAD_PER_DEG} from 'chart.js/helpers';
 import {clampAll, clamp} from './helpers.core';
-import {calculateTextAlignment, getSize} from './helpers.options';
+import {calculateTextAlignment, getSize, toFonts} from './helpers.options';
 
 const BLANK = ' ';
 const widthCache = new Map();
@@ -55,10 +55,10 @@ export function translate(ctx, {x, y}, rotation) {
  */
 export function setBorderStyle(ctx, options) {
   if (options && options.borderWidth) {
-    ctx.lineCap = options.borderCapStyle;
+    ctx.lineCap = options.borderCapStyle || 'butt';
     ctx.setLineDash(options.borderDash);
     ctx.lineDashOffset = options.borderDashOffset;
-    ctx.lineJoin = options.borderJoinStyle;
+    ctx.lineJoin = options.borderJoinStyle || 'miter';
     ctx.lineWidth = options.borderWidth;
     ctx.strokeStyle = options.borderColor;
     return true;
@@ -84,13 +84,13 @@ export function setShadowStyle(ctx, options) {
 export function measureLabelSize(ctx, options) {
   const content = options.content;
   if (isImageOrCanvas(content)) {
-    return {
+    const size = {
       width: getSize(content.width, options.width),
       height: getSize(content.height, options.height)
     };
+    return size;
   }
-  const optFont = options.font;
-  const fonts = isArray(optFont) ? optFont.map(f => toFont(f)) : [toFont(optFont)];
+  const fonts = toFonts(options);
   const strokeWidth = options.textStrokeWidth;
   const lines = isArray(content) ? content : [content];
   const mapKey = lines.join() + fontsKey(fonts) + strokeWidth + (ctx._measureText ? '-spriting' : '');
@@ -146,8 +146,9 @@ export function drawBox(ctx, rect, options) {
  * @param {CanvasRenderingContext2D} ctx
  * @param {{x: number, y: number, width: number, height: number, _wrappedOptions: object|undefined}} rect
  * @param {CoreLabelOptions} options
+ * @param {number} fitRatio
  */
-export function drawLabel(ctx, rect, options) {
+export function drawLabel(ctx, rect, options, fitRatio) {
   const content = options.content;
   if (isImageOrCanvas(content)) {
     ctx.save();
@@ -158,8 +159,7 @@ export function drawLabel(ctx, rect, options) {
   }
   const wrapOpt = rect._wrappedOptions || {};
   const labels = getContent(content, wrapOpt.content);
-  const optFont = wrapOpt.font || options.font;
-  const fonts = isArray(optFont) ? optFont.map(f => toFont(f)) : [toFont(optFont)];
+  const fonts = toFonts(wrapOpt.font ? {font: wrapOpt.font} : options, fitRatio);
   const optColor = wrapOpt.color || options.color;
   const colors = isArray(optColor) ? optColor : [optColor];
   const x = calculateTextAlignment(rect, options);

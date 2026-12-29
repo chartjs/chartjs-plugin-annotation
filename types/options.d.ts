@@ -1,9 +1,9 @@
 import { Chart, Color, PointStyle, BorderRadius, CoreInteractionOptions } from 'chart.js';
 import { AnnotationEvents, PartialEventContext, EventContext } from './events';
-import { LabelOptions, BoxLabelOptions, LabelTypeOptions } from './label';
+import { LabelOptions, BoxLabelOptions, LabelTypeOptions, DoughnutLabelOptions } from './label';
 import { AnnotationBoxModel, AnnotationElement } from './element';
 
-export type DrawTime = 'afterDraw' | 'afterDatasetsDraw' | 'beforeDraw' | 'beforeDatasetsDraw';
+export type DrawTime = 'afterDraw' | 'afterDatasetsDraw' | 'beforeDraw' | 'beforeDatasetsDraw' | number;
 
 export interface AnnotationTypeRegistry {
   box: BoxAnnotationOptions
@@ -12,6 +12,7 @@ export interface AnnotationTypeRegistry {
   line: LineAnnotationOptions
   point: PointAnnotationOptions
   polygon: PolygonAnnotationOptions
+  doughnutLabel: DoughnutLabelAnnotationOptions
 }
 
 export type AnnotationType = keyof AnnotationTypeRegistry;
@@ -34,6 +35,14 @@ interface ShadowOptions {
   shadowOffsetY?: Scriptable<number, PartialEventContext>
 }
 
+export interface InitContext {
+  chart: Chart,
+  properties: AnnotationBoxModel,
+  options: AnnotationOptions
+}
+
+export type ScriptableInit = boolean | ((ctx: InitContext) => void | boolean | Partial<AnnotationElement>);
+
 export interface CoreAnnotationOptions extends AnnotationEvents, ShadowOptions, AnnotationHooks {
   adjustScaleRange?: Scriptable<boolean, PartialEventContext>,
   borderColor?: Scriptable<Color, PartialEventContext>,
@@ -42,7 +51,8 @@ export interface CoreAnnotationOptions extends AnnotationEvents, ShadowOptions, 
   borderWidth?: Scriptable<number, PartialEventContext>,
   display?: Scriptable<boolean, PartialEventContext>,
   drawTime?: Scriptable<DrawTime, PartialEventContext>,
-  init?: boolean | ((chart: Chart, properties: AnnotationBoxModel, options: AnnotationOptions) => void | boolean | AnnotationElement),
+  hitTolerance?: Scriptable<number, PartialEventContext>,
+  init?: ScriptableInit,
   id?: string,
   xMax?: Scriptable<ScaleValue, PartialEventContext>,
   xMin?: Scriptable<ScaleValue, PartialEventContext>,
@@ -136,6 +146,14 @@ export interface LabelAnnotationOptions extends CoreAnnotationOptions, LabelType
   rotation?: Scriptable<number, PartialEventContext>
 }
 
+export interface DoughnutLabelAnnotationOptions extends AnnotationEvents, DoughnutLabelOptions, ShadowOptions {
+  autoFit?: Scriptable<boolean, PartialEventContext>,
+  autoHide?: Scriptable<boolean, PartialEventContext>,
+  id?: string,
+  init?: ScriptableInit,
+  spacing?: Scriptable<number, PartialEventContext>
+}
+
 interface PolygonAnnotationOptions extends CoreAnnotationOptions, AnnotationPointCoordinates {
   backgroundColor: Scriptable<Color, PartialEventContext>,
   borderCapStyle?: Scriptable<CanvasLineCap, PartialEventContext>,
@@ -152,6 +170,6 @@ export interface AnnotationPluginOptions extends AnnotationEvents, AnnotationHoo
   animations?: Record<string, unknown>,
   annotations: AnnotationOptions[] | Record<string, AnnotationOptions>,
   clip?: boolean,
-  common?: BoxAnnotationOptions | EllipseAnnotationOptions | LabelAnnotationOptions | LineAnnotationOptions | PointAnnotationOptions | PolygonAnnotationOptions,
+  common?: BoxAnnotationOptions | EllipseAnnotationOptions | LabelAnnotationOptions | LineAnnotationOptions | PointAnnotationOptions | PolygonAnnotationOptions | DoughnutLabelAnnotationOptions,
   interaction?: CoreInteractionOptions
 }

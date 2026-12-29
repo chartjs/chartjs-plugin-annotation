@@ -4,11 +4,13 @@ import {handleEvent, eventHooks, updateListeners} from './events';
 import {invokeHook, elementHooks, updateHooks} from './hooks';
 import {adjustScaleRange, verifyScaleOptions} from './scale';
 import {updateElements, resolveType, isIndexable} from './elements';
+import {getElements} from './interaction';
 import {annotationTypes} from './types';
 import {requireVersion} from './helpers';
 import {version} from '../package.json';
 
 const chartStates = new Map();
+const isNotDoughnutLabel = annotation => annotation.type !== 'doughnutLabel';
 const hooks = eventHooks.concat(elementHooks);
 
 export default {
@@ -58,12 +60,12 @@ export default {
     } else if (isArray(annotationOptions)) {
       annotations.push(...annotationOptions);
     }
-    verifyScaleOptions(annotations, chart.scales);
+    verifyScaleOptions(annotations.filter(isNotDoughnutLabel), chart.scales);
   },
 
   afterDataLimits(chart, args) {
     const state = chartStates.get(chart);
-    adjustScaleRange(chart, args.scale, state.annotations.filter(a => a.display && a.adjustScaleRange));
+    adjustScaleRange(chart, args.scale, state.annotations.filter(isNotDoughnutLabel).filter(a => a.display && a.adjustScaleRange));
   },
 
   afterUpdate(chart, args, options) {
@@ -80,6 +82,10 @@ export default {
 
   afterDatasetsDraw(chart, _args, options) {
     draw(chart, 'afterDatasetsDraw', options.clip);
+  },
+
+  beforeDatasetDraw(chart, _args, options) {
+    draw(chart, _args.index, options.clip);
   },
 
   beforeDraw(chart, _args, options) {
@@ -101,8 +107,14 @@ export default {
     chartStates.delete(chart);
   },
 
-  _getState(chart) {
-    return chartStates.get(chart);
+  getAnnotations(chart) {
+    const state = chartStates.get(chart);
+    return state ? state.elements : [];
+  },
+
+  // only for testing
+  _getAnnotationElementsAtEventForMode(visibleElements, event, options) {
+    return getElements(visibleElements, event, options);
   },
 
   defaults: {
@@ -111,6 +123,10 @@ export default {
         properties: ['x', 'y', 'x2', 'y2', 'width', 'height', 'centerX', 'centerY', 'pointX', 'pointY', 'radius'],
         type: 'number'
       },
+      colors: {
+        properties: ['backgroundColor', 'borderColor'],
+        type: 'color'
+      }
     },
     clip: true,
     interaction: {
