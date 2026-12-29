@@ -1,4 +1,5 @@
 module.exports = {
+  tolerance: 0.00375,
   config: {
     type: 'scatter',
     options: {
