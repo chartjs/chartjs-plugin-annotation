@@ -131,13 +131,9 @@ function getControllerMeta({chartArea}, options, meta) {
     top: Math.max(y - innerRadius, top),
     bottom: Math.min(y + innerRadius, bottom)
   };
-  const point = {
-    x: (square.left + square.right) / 2,
-    y: (square.top + square.bottom) / 2
-  };
   const space = options.spacing + options.borderWidth / 2;
   const _radius = Math.max(innerRadius - space, 0);
-  const _counterclockwise = point.y > y;
+  const _counterclockwise = (square.top + square.bottom) / 2 > y;
   const side = _counterclockwise ? top + space : bottom - space;
   const angles = getAngles(side, x, y, _radius);
   const controllerMeta = {
@@ -147,11 +143,30 @@ function getControllerMeta({chartArea}, options, meta) {
     _counterclockwise,
     ...angles
   };
-  const availableRadius = Math.min(innerRadius, (square.right - square.left) / 2, (square.bottom - square.top) / 2);
+  const {point, radius} = getInscribedCircle({x, y}, innerRadius, square);
   return {
     controllerMeta,
     point,
-    radius: Math.max(availableRadius - space, 0)
+    radius: Math.max(radius - space, 0)
+  };
+}
+
+function getInscribedCircle({x, y}, innerRadius, {left, top, right, bottom}) {
+  const distanceX = Math.min(x - left, right - x);
+  const distanceY = Math.min(y - top, bottom - y);
+  const min = Math.min(distanceX, distanceY);
+  const max = Math.max(distanceX, distanceY);
+  let radius = (innerRadius + min) / 2;
+  if (radius > max) {
+    radius = min + max - innerRadius + Math.sqrt(2 * (innerRadius - min) * (innerRadius - max));
+  }
+  radius = Math.max(Math.min(radius, (right - left) / 2, (bottom - top) / 2), 0);
+  return {
+    point: {
+      x: Math.max(left + radius, Math.min(right - radius, x)),
+      y: Math.max(top + radius, Math.min(bottom - radius, y))
+    },
+    radius
   };
 }
 

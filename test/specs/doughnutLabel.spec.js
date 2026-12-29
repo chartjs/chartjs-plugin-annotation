@@ -62,18 +62,19 @@ describe('Doughnut label annotation', function() {
   });
 
   describe('spacing', function() {
-    const createLabel = function(circumference, options, canvas) {
+    const createLabel = function(circumference, options, canvas, rotation = -90) {
       const chart = window.acquireChart({
         type: 'doughnut',
         data: {
           datasets: [{
             data: [1, 1],
+            borderWidth: 0,
           }],
         },
         options: {
           animation: false,
           circumference,
-          rotation: -90,
+          rotation,
           plugins: {
             legend: false,
             annotation: {
@@ -91,7 +92,7 @@ describe('Doughnut label annotation', function() {
       }, {canvas});
       const element = window.getAnnotationElements(chart)[0];
       const {innerRadius} = chart.getDatasetMeta(0).controller;
-      return {element, innerRadius, labelRadius: Math.hypot(element.width, element.height) / 2};
+      return {chart, element, innerRadius, labelRadius: Math.hypot(element.width, element.height) / 2};
     };
 
     it('should reduce the label on a full doughnut', function() {
@@ -111,6 +112,33 @@ describe('Doughnut label annotation', function() {
           expect(createLabel(circumference, {spacing}, canvas).labelRadius).toBeCloseTo(maxRadius - spacing);
         }
         expect(createLabel(circumference, {spacing: 10, borderWidth: 6}, canvas).labelRadius).toBeCloseTo(maxRadius - 13);
+      });
+    }
+
+    it('should fit the label in the largest circle of a quarter doughnut', function() {
+      const {innerRadius, labelRadius} = createLabel(90, {spacing: 0});
+      expect(labelRadius).toBeCloseTo(innerRadius * (Math.SQRT2 - 1));
+    });
+
+    for (const [circumference, rotation] of [[90, -90], [90, 0], [90, 90], [90, 180], [90, -45], [120, -90], [145, -45], [180, -90], [180, 0], [270, -90], [360, 0]]) {
+      it(`should keep the label in the visible inner circle, with circumference ${circumference} and rotation ${rotation}`, function() {
+        for (const canvas of [{width: 512, height: 512}, {width: 512, height: 256}]) {
+          for (const spacing of [0, 10]) {
+            const {chart, element, innerRadius} = createLabel(circumference, {spacing}, canvas, rotation);
+            const {left, top, right, bottom} = chart.chartArea;
+            const {x, y, x2, y2, _centerX, _centerY} = element;
+            expect(element.width).toBeGreaterThan(0);
+            expect(x).toBeGreaterThanOrEqual(left + spacing);
+            expect(y).toBeGreaterThanOrEqual(top + spacing);
+            expect(x2).toBeLessThanOrEqual(right - spacing);
+            expect(y2).toBeLessThanOrEqual(bottom - spacing);
+            for (const cornerX of [x, x2]) {
+              for (const cornerY of [y, y2]) {
+                expect(Math.hypot(cornerX - _centerX, cornerY - _centerY)).toBeLessThanOrEqual(innerRadius - spacing + 0.001);
+              }
+            }
+          }
+        }
       });
     }
 
