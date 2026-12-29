@@ -149,6 +149,8 @@ export interface BoxLabelOptions extends CoreLabelOptions {
   z?: Scriptable<number, PartialEventContext>
 }
 
+export type EllipseLabelOptions = Omit<BoxLabelOptions, 'textWrap'>;
+
 export interface LabelTypeOptions extends ContainedLabelOptions {
   position?: Scriptable<LabelPosition | LabelPositionObject, PartialEventContext>,
   z?: Scriptable<number, PartialEventContext>,

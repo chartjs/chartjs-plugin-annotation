@@ -42,6 +42,10 @@ const chart = new Chart('id', {
           type: 'box',
           backgroundColor: 'red',
           borderColor: (ctx, options) => options.type === 'box' ? 'red' : 'green',
+          label: {
+            content: 'test',
+            textWrap: true
+          }
         }
         ]
       }

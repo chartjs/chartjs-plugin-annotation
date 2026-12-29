@@ -186,4 +186,117 @@ describe('Box annotation', function() {
       }
     });
   });
+
+  describe('label', function() {
+    const font = {size: 20};
+
+    const createLabels = function(labels, {width = 200, borderWidth = 0} = {}) {
+      const annotations = labels.map((label, index) => ({
+        type: 'box',
+        yMin: index,
+        yMax: index + 1,
+        borderWidth,
+        label: {
+          display: true,
+          font,
+          padding: 0,
+          ...label
+        }
+      }));
+      const chart = window.acquireChart({
+        type: 'scatter',
+        options: {
+          animation: false,
+          scales: {
+            x: {display: false, min: 0, max: 10},
+            y: {display: false, min: 0, max: 10}
+          },
+          plugins: {
+            legend: false,
+            annotation: {annotations}
+          }
+        }
+      }, {canvas: {width, height: 400}});
+      return window.getAnnotationElements(chart).map(element => element.label);
+    };
+
+    const wrap = (content, options, chartOptions) => createLabels([{content, textWrap: true, ...options}], chartOptions)[0]._wrapped.lines;
+
+    const measure = function(text) {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = window.Chart.helpers.toFont({...font, weight: 'bold'}).string;
+      return Math.ceil(ctx.measureText(text).width);
+    };
+
+    const getDrawnColors = function(label) {
+      const colors = [];
+      const ctx = document.createElement('canvas').getContext('2d');
+      spyOn(ctx, 'fillText').and.callFake(() => colors.push(ctx.fillStyle));
+      label.draw(ctx);
+      return colors;
+    };
+
+    it('should not wrap when the text fits', function() {
+      expect(wrap('one two three', {}, {width: measure('one two three')})).toEqual(['one two three']);
+    });
+
+    it('should fill the available width before wrapping', function() {
+      expect(wrap('one two three four', {}, {width: measure('one two three')})).toEqual(['one two three', 'four']);
+    });
+
+    it('should not add empty lines', function() {
+      const width = measure('one two');
+      expect(wrap('Supercalifragilistic one', {}, {width})).toEqual(['Supercalifragilistic', 'one']);
+      expect(wrap('one two ', {}, {width})).toEqual(['one two']);
+      expect(wrap('one Supercalifragilistic ', {}, {width})).toEqual(['one', 'Supercalifragilistic']);
+    });
+
+    it('should wrap on new lines', function() {
+      expect(wrap('one\ntwo\r\n\nthree')).toEqual(['one', 'two', '', 'three']);
+      expect(wrap(['one\ntwo', 3])).toEqual(['one', 'two', '3']);
+    });
+
+    it('should take padding, stroke and border into account', function() {
+      const width = measure('one two three');
+      for (const [options, borderWidth] of [[{padding: 1}, 0], [{textStrokeWidth: 2}, 0], [{}, 2]]) {
+        expect(wrap('one two three', options, {width, borderWidth})).toEqual(['one two', 'three']);
+        expect(wrap('one two three', options, {width: width + 2, borderWidth})).toEqual(['one two three']);
+      }
+    });
+
+    it('should keep the size of canvas content', function() {
+      const content = document.createElement('canvas');
+      content.width = 50;
+      content.height = 40;
+      const [label] = createLabels([{content, textWrap: true}]);
+      expect(label.width).toBe(50);
+      expect(label.height).toBe(40);
+    });
+
+    it('should not share colors between labels with the same content', function() {
+      const labels = createLabels([
+        {content: 'Title', textWrap: true, color: '#ff0000'},
+        {content: 'Title', textWrap: true, color: '#00ff00'},
+        {content: 'Title', color: '#0000ff'}
+      ]);
+      expect(labels.map(getDrawnColors)).toEqual([['#ff0000'], ['#00ff00'], ['#0000ff']]);
+    });
+
+    it('should apply the colors of the original lines to the wrapped ones', function() {
+      const [label] = createLabels([{content: ['one two', 'three'], textWrap: true, color: ['#ff0000', '#00ff00']}], {width: measure('one')});
+      expect(label._wrapped.lines).toEqual(['one', 'two', 'three']);
+      expect(getDrawnColors(label)).toEqual(['#ff0000', '#ff0000', '#00ff00']);
+    });
+
+    it('should not share the size between labels with different lines or line height', function() {
+      const [multiple, single, high] = createLabels([
+        {content: ['a', 'b'], font: {size: 20, lineHeight: 1}},
+        {content: 'a,b', font: {size: 20, lineHeight: 1}},
+        {content: 'a,b', font: {size: 20, lineHeight: 2}}
+      ]);
+      expect(multiple.height).toBe(40);
+      expect(single.height).toBe(20);
+      expect(high.height).toBe(40);
+    });
+  });
 });

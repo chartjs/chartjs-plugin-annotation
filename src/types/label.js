@@ -119,11 +119,11 @@ LabelAnnotation.defaultRoutes = {
   borderColor: 'color'
 };
 
-function getLabelSize({x, y, width, height, _wrappedOptions, options}) {
+function getLabelSize({x, y, width, height, _wrapped, options}) {
   const hBorderWidth = options.borderWidth / 2;
   const padding = toPadding(options.padding);
   return {
-    _wrappedOptions,
+    _wrapped,
     x: x + padding.left + hBorderWidth,
     y: y + padding.top + hBorderWidth,
     width: width - padding.left - padding.right - options.borderWidth,

@@ -42,7 +42,7 @@ module.exports = {
                 display: true,
                 content: ['No wrap!', 'This is a long label - '.repeat(4), 'No wrap!'],
                 textWrap: true,
-                color: ['blank', 'green', 'blue']
+                color: ['black', 'green', 'blue']
               }
             }
           }

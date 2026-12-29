@@ -1,19 +1,11 @@
-import {addRoundedRectPath, isArray, isNumber, toFont, toPadding, toTRBLCorners, toRadians, PI, TAU, HALF_PI, QUARTER_PI, TWO_THIRDS_PI, RAD_PER_DEG} from 'chart.js/helpers';
+import {addRoundedRectPath, isArray, isNumber, toPadding, toTRBLCorners, toRadians, PI, TAU, HALF_PI, QUARTER_PI, TWO_THIRDS_PI, RAD_PER_DEG} from 'chart.js/helpers';
 import {clampAll, clamp} from './helpers.core';
 import {calculateTextAlignment, getSize, toFonts} from './helpers.options';
 
-const BLANK = ' ';
 const widthCache = new Map();
 const notRadius = (radius) => isNaN(radius) || radius <= 0;
-const fontsKey = (fonts) => fonts.reduce(function(prev, item) {
-  prev += item.string;
-  return prev;
-}, '');
-const getContent = (content, wrappedText) => wrappedText
-  ? wrappedText
-  : isArray(content)
-    ? content
-    : [content];
+const toArray = (value) => isArray(value) ? value : [value];
+const pick = (items, index) => items[Math.min(index, items.length - 1)];
 
 /**
  * @typedef { import('chart.js').Point } Point
@@ -90,31 +82,31 @@ export function measureLabelSize(ctx, options) {
     };
     return size;
   }
-  const fonts = toFonts(options);
-  const strokeWidth = options.textStrokeWidth;
-  const lines = isArray(content) ? content : [content];
-  const mapKey = lines.join() + fontsKey(fonts) + strokeWidth + (ctx._measureText ? '-spriting' : '');
-  if (!widthCache.has(mapKey)) {
-    widthCache.set(mapKey, calculateLabelSize(ctx, lines, fonts, strokeWidth));
-  }
-  return widthCache.get(mapKey);
+  return measureTextSize(ctx, toArray(content), toFonts(options), options.textStrokeWidth);
 }
 
-/**
- * @param {CanvasRenderingContext2D} ctx
- * @param {{width: number}} properties
- * @param {CoreLabelOptions} options
- * @returns {{width: number, height: number}}
- */
-export function measureWrappedLabelSize(ctx, properties, options) {
-  const wrappedOptions = wrapLabel(ctx, properties, options);
-  const result = measureLabelSize(ctx, {
-    content: wrappedOptions.content,
-    font: wrappedOptions.font,
-    textStrokeWidth: options.textStrokeWidth
+export function wrapLabel(ctx, options, width) {
+  const fonts = toFonts(options);
+  const strokeWidth = options.textStrokeWidth;
+  const maxWidth = width - toPadding(options.padding).width - strokeWidth;
+  const lines = [];
+  const indexes = [];
+  ctx.save();
+  toArray(options.content).forEach(function(line, index) {
+    ctx.font = pick(fonts, index).string;
+    for (const text of `${line}`.split(/\r?\n/)) {
+      for (const wrappedLine of splitText(ctx, text, maxWidth)) {
+        lines.push(wrappedLine);
+        indexes.push(index);
+      }
+    }
   });
-  result.wrappedOptions = wrappedOptions;
-  return result;
+  ctx.restore();
+  return {
+    lines,
+    indexes,
+    size: measureTextSize(ctx, lines, indexes.map(index => pick(fonts, index)), strokeWidth)
+  };
 }
 
 /**
@@ -144,7 +136,7 @@ export function drawBox(ctx, rect, options) {
 
 /**
  * @param {CanvasRenderingContext2D} ctx
- * @param {{x: number, y: number, width: number, height: number, _wrappedOptions: object|undefined}} rect
+ * @param {{x: number, y: number, width: number, height: number, _wrapped: {lines: string[], indexes: number[]}|undefined}} rect
  * @param {CoreLabelOptions} options
  * @param {number} fitRatio
  */
@@ -157,11 +149,7 @@ export function drawLabel(ctx, rect, options, fitRatio) {
     ctx.restore();
     return;
   }
-  const wrapOpt = rect._wrappedOptions || {};
-  const labels = getContent(content, wrapOpt.content);
-  const fonts = toFonts(wrapOpt.font ? {font: wrapOpt.font} : options, fitRatio);
-  const optColor = wrapOpt.color || options.color;
-  const colors = isArray(optColor) ? optColor : [optColor];
+  const {labels, fonts, colors} = getLabelLines(rect._wrapped, options, fitRatio);
   const x = calculateTextAlignment(rect, options);
   const y = rect.y + options.textStrokeWidth / 2;
   ctx.save();
@@ -354,67 +342,44 @@ function getOpacity(value, elementValue) {
   return isNumber(opacity) ? clamp(opacity, 0, 1) : 1;
 }
 
-function wrapLabel(ctx, properties, options) {
-  const padding = toPadding(options.padding);
-  const maxWidth = properties.width - padding.left - padding.right - options.borderWidth;
-  const content = options.content;
-  const text = isArray(content) ? content : [content];
-  const optFont = options.font;
-  const fonts = isArray(optFont) ? optFont : [optFont];
-  const optColor = options.color;
-  const colors = isArray(optColor) ? optColor : [optColor];
-  ctx.save();
-  const result = scanLabelLines(ctx, text, maxWidth, {fonts, colors});
-  ctx.restore();
-  return result;
-}
-
-function scanLabelLines(ctx, text, maxWidth, {fonts, colors}) {
-  const result = {
-    content: [],
-    font: [],
-    color: []
+function getLabelLines(wrapped, options, fitRatio) {
+  const fonts = toFonts(options, fitRatio);
+  const colors = toArray(options.color);
+  if (!wrapped) {
+    return {labels: toArray(options.content), fonts, colors};
+  }
+  const {lines, indexes} = wrapped;
+  return {
+    labels: lines,
+    fonts: indexes.map(index => pick(fonts, index)),
+    colors: indexes.map(index => pick(colors, index))
   };
-  text.forEach(function(line, index) {
-    const normLine = line + '';
-    const c = colors[Math.min(index, colors.length - 1)];
-    const f = fonts[Math.min(index, fonts.length - 1)];
-    const font = toFont(f);
-    ctx.font = font.string;
-    const width = ctx.measureText(normLine).width;
-    if (maxWidth >= width || !normLine.includes(BLANK)) {
-      result.content.push(normLine);
-      result.font.push(f);
-      result.color.push(c);
-    } else {
-      const wrappedLine = splitLabel(ctx, normLine, maxWidth);
-      result.content.push(...wrappedLine);
-      result.font.push(...wrappedLine.map(() => f));
-      result.color.push(...wrappedLine.map(() => c));
-    }
-  });
-  return result;
 }
 
-function splitLabel(ctx, text, maxWidth) {
-  const sepaWidth = ctx.measureText(BLANK).width;
+function measureTextSize(ctx, lines, fonts, strokeWidth) {
+  const fontKeys = fonts.map(font => [font.string, font.lineHeight]);
+  const mapKey = JSON.stringify([lines, fontKeys, strokeWidth, !!ctx._measureText]);
+  if (!widthCache.has(mapKey)) {
+    widthCache.set(mapKey, calculateLabelSize(ctx, lines, fonts, strokeWidth));
+  }
+  return widthCache.get(mapKey);
+}
+
+function splitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) {
+    return [text];
+  }
   const result = [];
-  const words = text.split(BLANK);
-  let temp = '';
-  let current = 0;
-  for (const w of words) {
-    const wWidth = ctx.measureText(w).width;
-    if ((current + wWidth + sepaWidth) <= maxWidth) {
-      temp += w + BLANK;
-      current += wWidth + sepaWidth;
+  let current = '';
+  for (const word of text.split(' ')) {
+    const next = current ? `${current} ${word}` : word;
+    if (current && word && ctx.measureText(next).width > maxWidth) {
+      result.push(current.trimEnd());
+      current = word;
     } else {
-      result.push(temp.trim());
-      temp = w + BLANK;
-      current = wWidth + sepaWidth;
+      current = next;
     }
   }
-  if (temp.length) {
-    result.push(temp.trim());
-  }
+  result.push(current.trimEnd());
   return result;
 }
