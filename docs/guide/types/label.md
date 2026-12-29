@@ -68,6 +68,7 @@ The following options are available for label annotations.
 | [`padding`](#general) | [`Padding`](../options.md#padding) | Yes | `6`
 | [`position`](#position) | `string`\|`{x: string, y: string}` | Yes | `'center'`
 | [`rotation`](#general) | `number`| Yes | `0`
+| [`rotationOrigin`](#rotation-origin) | `string`\|`{x: string, y: string}` | Yes | `'center'`
 | [`textAlign`](#general) | `string` | Yes | `'center'`
 | [`textStrokeColor`](#styling) | [`Color`](../options.md#color) | Yes | `undefined`
 | [`textStrokeWidth`](#styling) | `number` | Yes | `0`
@@ -142,6 +143,16 @@ A position can be set in 2 different values types:
 If this value is a string (possible options are `'start'`, `'center'`, `'end'` or a string in percentage format), it is applied to vertical and horizontal position in the box.
 
 If this value is an object, the `x` property defines the horizontal alignment in the label, with respect to the selected point. Similarly, the `y` property defines the vertical alignment in the label, with respect to the selected point. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
+
+### Rotation origin
+
+The rotation origin is the point of the label which stays fixed when the label is rotated. It can be set in the same formats of [`position`](#position).
+
+If this value is a string (possible options are `'start'`, `'center'`, `'end'` or a string in percentage format), it is applied to both the horizontal and vertical coordinates of the origin.
+
+If this value is an object, the `x` property defines the horizontal coordinate of the origin in the label and the `y` property defines the vertical one. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
+
+To keep a side of a rotated label on the selected point, use the same value for `position` and `rotationOrigin`.
 
 #### borderRadius
 
