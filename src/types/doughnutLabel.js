@@ -136,7 +136,7 @@ function getControllerMeta({chartArea}, options, meta) {
     y: (square.top + square.bottom) / 2
   };
   const space = options.spacing + options.borderWidth / 2;
-  const _radius = innerRadius - space;
+  const _radius = Math.max(innerRadius - space, 0);
   const _counterclockwise = point.y > y;
   const side = _counterclockwise ? top + space : bottom - space;
   const angles = getAngles(side, x, y, _radius);
@@ -147,16 +147,16 @@ function getControllerMeta({chartArea}, options, meta) {
     _counterclockwise,
     ...angles
   };
+  const availableRadius = Math.min(innerRadius, (square.right - square.left) / 2, (square.bottom - square.top) / 2);
   return {
     controllerMeta,
     point,
-    radius: Math.min(innerRadius, Math.min(square.right - square.left, square.bottom - square.top) / 2)
+    radius: Math.max(availableRadius - space, 0)
   };
 }
 
 function getFitRatio({width, height}, radius) {
-  const hypo = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
-  return (radius * 2) / hypo;
+  return (radius * 2) / Math.hypot(width, height);
 }
 
 function getAngles(y, centerX, centerY, radius) {

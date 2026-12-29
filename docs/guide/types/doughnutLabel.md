@@ -98,7 +98,7 @@ The content will be rendered in the center of the chart.
 | `hitTolerance` | Amount of pixels to interact with annotations within some distance of the mouse point.
 | `id` | Identifies a unique id  for the annotation and it will be stored in the element context. When the annotations are defined by an object, the id is automatically set using the key used to store the annotations in the object. When the annotations are configured by an array, the id, passed by this option in the annotation, will be used. 
 | `rotation` | Rotation of the label in degrees.
-| `spacing` | The space in pixels between the inner radius of the chart and the background of the label.
+| `spacing` | The space in pixels between the inner radius of the chart and the label, including its background.
 | `textAlign` | Text alignment of label content when there's more than one line. Possible options are: `'left'`, `'start'`, `'center'`, `'end'`, `'right'`.
 | `width` | Overrides the width of the image or canvas element. Could be set in pixel by a number, or in percentage of current width of image or canvas element by a string. If undefined, uses the width of the image or canvas element. It is used only when the content is an image or canvas element.
 | `xAdjust` | Adjustment of label relative to computed position. Negative values move the label left, positive right.
