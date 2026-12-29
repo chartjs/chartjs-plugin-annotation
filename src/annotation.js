@@ -167,7 +167,9 @@ export default {
 function draw(chart, caller, clip) {
   const {ctx, chartArea} = chart;
 
-  if (!chartArea) return;
+  if (!chartArea) {
+    return;
+  }
 
   const state = chartStates.get(chart);
 

@@ -329,4 +329,75 @@ describe('Annotation plugin', function() {
     });
 
   });
+
+  describe('with resizeDelay', function() {
+    let wrapper, canvas, chart;
+
+    const resizeCompleted = () => new Promise((resolve) => setTimeout(resolve, 300));
+
+    const createChart = (plugins) => new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: [1, 2, 3],
+        datasets: [{data: [12, 19, 3]}]
+      },
+      options: {
+        animation: false,
+        resizeDelay: 50,
+        plugins: {
+          annotation: {
+            annotations: [{type: 'box', yMin: 2, yMax: 5}]
+          }
+        }
+      },
+      plugins
+    });
+
+    beforeEach(function() {
+      wrapper = document.createElement('div');
+      wrapper.style.width = '600px';
+      canvas = document.createElement('canvas');
+      wrapper.appendChild(canvas);
+    });
+
+    afterEach(function() {
+      if (chart) {
+        chart.destroy();
+        chart = null;
+      }
+      wrapper.remove();
+    });
+
+    it('should not throw when the container is resized during chart creation', async function() {
+      const shrink = {
+        id: 'shrink',
+        resize() {
+          wrapper.style.width = '500px';
+        }
+      };
+      document.body.appendChild(wrapper);
+
+      expect(() => {
+        chart = createChart([shrink]);
+      }).not.toThrow();
+      await resizeCompleted();
+    });
+
+    it('should not throw when the canvas is attached after chart creation', async function() {
+      const areas = [];
+      const recorder = {
+        id: 'recorder',
+        afterDraw({chartArea}) {
+          areas.push(chartArea);
+        }
+      };
+
+      chart = createChart([recorder]);
+      document.body.appendChild(wrapper);
+      await resizeCompleted();
+
+      expect(areas[0]).toBeUndefined();
+      expect(areas[areas.length - 1]).toBeDefined();
+    });
+  });
 });
