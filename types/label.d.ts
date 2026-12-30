@@ -51,7 +51,7 @@ export interface CoreLabelOptions {
    * @default 'center'
    */
   textAlign?: Scriptable<LabelTextAlign, PartialEventContext>,
-  textStrokeColor?: Scriptable<Color, PartialEventContext>,
+  textStrokeColor?: Scriptable<Color | undefined, PartialEventContext>,
   textStrokeWidth?: Scriptable<number, PartialEventContext>,
   /**
    * Adjustment along x-axis (left-right) of label relative to above number (can be negative)
@@ -75,16 +75,16 @@ export interface CoreLabelOptions {
    * Overrides the width of the image. Could be set in pixel by a number,
    * or in percentage of current width of image by a string
    */
-  width?: Scriptable<number | percentString, PartialEventContext>,
+  width?: Scriptable<number | percentString | undefined, PartialEventContext>,
   /**
    * Overrides the height of the image. Could be set in pixel by a number,
    * or in percentage of current height of image by a string
    */
-  height?: Scriptable<number | percentString, PartialEventContext>,
+  height?: Scriptable<number | percentString | undefined, PartialEventContext>,
   /**
    * Overrides the opacity of the image.
    */
-  opacity?: Scriptable<number, PartialEventContext>,
+  opacity?: Scriptable<number | undefined, PartialEventContext>,
   z?: Scriptable<number, PartialEventContext>
 }
 

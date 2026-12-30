@@ -1,6 +1,6 @@
 ## Label
 
-Namespace: `options.annotations[annotationID].label`, it defines options for the the label of annotation.
+Namespace: `options.annotations[annotationID].label`, it defines options for the label of annotation.
 
 All of these options can be [Scriptable](../options.md#scriptable-options)
 
@@ -28,9 +28,9 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 
 ### Position
 
-A position can be set in 2 different values types:
+A position can be set in 2 different value types:
 
-1. `'start'`, `'center'`, `'end'` which are defining where the label will be located
+1. `'start'`, `'center'`, `'end'` which define where the label will be located
 2. a `string`, in percentage format `'number%'`, is representing the percentage on the size where the label will be located
 
 If this value is a string (possible options are `'start'`, `'center'`, `'end'` or a string in percentage format), it is applied to vertical and horizontal position in the annotation.
