@@ -24,9 +24,9 @@ Pull requests are squash merged, and the repository is set to use the pull reque
 | `feat: ...` | minor
 | any type with `!` (`feat!: ...`), or a `BREAKING CHANGE:` footer in the commit body | major
 | `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `build:`, `style:` | none
-| `revert: ...` | patch if the commit body has the line `This reverts commit <hash>.`, otherwise none
+| `revert: ...`, without a scope | patch if the commit body has the line `This reverts commit <hash>.`, otherwise none
 
-Use a releasing type only when the published package changes. The scope does not matter.
+Use a releasing type only when the published package changes. Except for `revert`, the scope does not matter.
 
 Only `master` releases, always to the `latest` npm tag. Prereleases and the `next` tag are not set up.
 
@@ -51,7 +51,7 @@ When the commits since the last tag call for a release, the `Release` workflow:
 
 - The repository's default commit message for squash merging is "Pull request title and commit details".
 - On npmjs.com, the package has a trusted publisher: repository `chartjs/chartjs-plugin-annotation`, workflow `release.yml`.
-- The docs deploy uses a GitHub App: the `DOCS_DEPLOY_CLIENT_ID` Actions variable and the `DOCS_DEPLOY_PRIVATE_KEY` secret.
+- The docs deploy uses a GitHub App: the `DOCS_DEPLOY_CLIENT_ID` Actions variable and the `DOCS_DEPLOY_PRIVATE_KEY` secret. The app has access to the repository and is on the bypass list of the ruleset that restricts updates of `gh-pages`.
 
 ### When a release fails halfway
 
