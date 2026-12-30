@@ -24,7 +24,7 @@ Pull requests are squash merged, and the repository is set to use the pull reque
 | `feat: ...` | minor
 | any type with `!` (`feat!: ...`), or a `BREAKING CHANGE:` footer in the commit body | major
 | `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `build:`, `style:` | none
-| `revert: ...`, without a scope | patch if the commit body has the line `This reverts commit <hash>.`, otherwise none
+| `revert: ...`, without a scope | patch if it reverts a released commit and the commit body has the line `This reverts commit <hash>.`, otherwise none
 
 Use a releasing type only when the published package changes. Except for `revert`, the scope does not matter.
 
