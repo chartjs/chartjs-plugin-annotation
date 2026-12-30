@@ -7,7 +7,9 @@ The plugin resolves `yAdjust` before positioning the label. During a zoom or res
 This example assumes two distinct horizontal lines with room above and below their labels. Near a chart edge, the plugin shifts the label before applying `yAdjust`, so the final gap can be smaller.
 
 ```js chart-editor
-// <block:annotation:0>
+// <block:annotation:1>
+const minDistance = 32; // Use a distance greater than the label height.
+
 function threshold(value, otherValue, color) {
   return {
     type: 'line',
@@ -22,7 +24,7 @@ function threshold(value, otherValue, color) {
       yAdjust({chart}) {
         const y = chart.scales.y;
         const distance = y.getPixelForValue(value) - y.getPixelForValue(otherValue);
-        const extra = Math.max(0, 32 - Math.abs(distance));
+        const extra = Math.max(0, minDistance - Math.abs(distance));
         return Math.sign(distance) * extra / 2;
       }
     }
@@ -30,7 +32,7 @@ function threshold(value, otherValue, color) {
 }
 // </block:annotation>
 
-// <block:config:1>
+// <block:config:0>
 const config = {
   type: 'line',
   data: {
