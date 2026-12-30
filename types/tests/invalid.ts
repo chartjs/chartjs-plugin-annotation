@@ -9,6 +9,7 @@ export const borderWidthUndefined: Rejects<BoxAnnotationOptions['borderWidth'], 
 export const xMin: Rejects<BoxAnnotationOptions['xMin'], boolean> = true;
 export const drawTime: Rejects<BoxAnnotationOptions['drawTime'], 'afterUpdate'> = true;
 export const position: Rejects<LabelAnnotationOptions['position'], 'left'> = true;
+export const rotationOrigin: Rejects<LabelAnnotationOptions['rotationOrigin'], 'left'> = true;
 export const textAlign: Rejects<LabelAnnotationOptions['textAlign'], 'middle'> = true;
 export const calloutPosition: Rejects<CalloutOptions['position'], 'center'> = true;
 export const arrowHeads: Rejects<LineAnnotationOptions['arrowHeads'], () => number> = true;
