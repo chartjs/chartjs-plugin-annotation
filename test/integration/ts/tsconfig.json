@@ -4,5 +4,8 @@
     "moduleResolution": "Node",
     "alwaysStrict": true,
     "noEmit": true
-  }
+  },
+  "include": [
+    "basic.ts"
+  ]
 }

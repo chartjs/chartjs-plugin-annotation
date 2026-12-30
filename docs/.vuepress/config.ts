@@ -195,6 +195,7 @@ export default defineConfig({
             'line/callout',
             'line/visibility',
             'line/labelVisibility',
+            'line/labelSpacing',
             'line/canvas',
             'line/image',
             'line/datasetBars',

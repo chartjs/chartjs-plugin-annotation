@@ -28,7 +28,7 @@ describe('Integration Tests', () => {
     path.join(tmpDir, 'plugin.tgz'),
   );
 
-  function testOnNodeProject(projectName) {
+  function testOnNodeProject(projectName, folders = []) {
     const projectPath = path.join(process.cwd(), 'test', 'integration', projectName);
 
     const packageJSONPath = path.join(projectPath, 'package.json');
@@ -37,12 +37,13 @@ describe('Integration Tests', () => {
     it(packageJSON.description, () => {
       const cwd = path.join(tmpDir, projectName);
       fs.copySync(projectPath, cwd);
+      folders.forEach((folder) => fs.copySync(path.resolve(folder), path.join(cwd, folder)));
 
       exec('npm --quiet install', {cwd, stdio: 'inherit'});
       exec('npm --quiet test', {cwd, stdio: 'inherit'});
     }).timeout(5 * 60 * 1000);
   }
-  testOnNodeProject('ts');
+  testOnNodeProject('ts', ['types']);
   testOnNodeProject('node-module');
   testOnNodeProject('node-commonjs');
 });
