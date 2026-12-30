@@ -13,6 +13,39 @@ describe('Line annotation', function() {
     expect(lines[0].label.options.borderCapStyle).toBe('round');
   });
 
+  it('should position Date and scriptable Date values like timestamps on a time scale', function() {
+    const start = Date.UTC(2025, 0, 1);
+    const end = Date.UTC(2025, 0, 5);
+    const value = Date.UTC(2025, 0, 2);
+    const endValue = Date.UTC(2025, 0, 4);
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: false,
+        scales: {
+          x: {type: 'time', min: start, max: end}
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              timestamp: {type: 'line', scaleID: 'x', value, endValue},
+              direct: {type: 'line', scaleID: 'x', value: new Date(value), endValue: new Date(endValue)},
+              scriptable: {type: 'line', scaleID: 'x', value: () => new Date(value), endValue: () => new Date(endValue)}
+            }
+          }
+        }
+      }
+    });
+    const [timestamp, direct, scriptable] = window.getAnnotationElements(chart);
+
+    expect(timestamp.x).toBeCloseTo(chart.scales.x.getPixelForValue(value));
+    expect(timestamp.x2).toBeCloseTo(chart.scales.x.getPixelForValue(endValue));
+    for (const line of [direct, scriptable]) {
+      expect(line.x).toBe(timestamp.x);
+      expect(line.x2).toBe(timestamp.x2);
+    }
+  });
+
   describe('inRange', function() {
     const annotation1 = {
       type: 'line',
