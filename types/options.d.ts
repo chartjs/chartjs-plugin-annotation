@@ -81,8 +81,8 @@ export interface ArrowHeadOptions extends ShadowOptions {
 }
 
 export interface ArrowHeadsOptions extends ArrowHeadOptions{
-  end?: ArrowHeadOptions,
-  start?: ArrowHeadOptions,
+  end?: Scriptable<ArrowHeadOptions, PartialEventContext>,
+  start?: Scriptable<ArrowHeadOptions, PartialEventContext>,
 }
 
 export interface ControlPointOptions {
@@ -91,7 +91,7 @@ export interface ControlPointOptions {
 }
 
 export interface LineAnnotationOptions extends CoreAnnotationOptions {
-  arrowHeads?: ArrowHeadsOptions,
+  arrowHeads?: Scriptable<ArrowHeadsOptions, PartialEventContext>,
   curve?: Scriptable<boolean, PartialEventContext>,
   controlPoint?: Scriptable<number | string | ControlPointOptions, PartialEventContext>,
   endValue?: Scriptable<number | string | undefined, PartialEventContext>,
@@ -134,7 +134,7 @@ export interface EllipseAnnotationOptions extends CoreAnnotationOptions {
 }
 
 export interface PointAnnotationOptions extends CoreAnnotationOptions, AnnotationPointCoordinates {
-  backgroundColor: Scriptable<Color, PartialEventContext>,
+  backgroundColor?: Scriptable<Color, PartialEventContext>,
   pointStyle?: Scriptable<PointStyle, PartialEventContext>,
   radius?: Scriptable<number, PartialEventContext>,
   rotation?: Scriptable<number, PartialEventContext>,
@@ -149,13 +149,14 @@ export interface LabelAnnotationOptions extends CoreAnnotationOptions, LabelType
 export interface DoughnutLabelAnnotationOptions extends AnnotationEvents, DoughnutLabelOptions, ShadowOptions {
   autoFit?: Scriptable<boolean, PartialEventContext>,
   autoHide?: Scriptable<boolean, PartialEventContext>,
+  hitTolerance?: Scriptable<number, PartialEventContext>,
   id?: string,
   init?: ScriptableInit,
   spacing?: Scriptable<number, PartialEventContext>
 }
 
 interface PolygonAnnotationOptions extends CoreAnnotationOptions, AnnotationPointCoordinates {
-  backgroundColor: Scriptable<Color, PartialEventContext>,
+  backgroundColor?: Scriptable<Color, PartialEventContext>,
   borderCapStyle?: Scriptable<CanvasLineCap, PartialEventContext>,
   borderJoinStyle?: Scriptable<CanvasLineJoin, PartialEventContext>,
   point?: PointAnnotationOptions,
