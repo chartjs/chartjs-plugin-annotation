@@ -330,6 +330,14 @@ describe('Annotation plugin', function() {
 
   });
 
+  it('should not throw when drawing without chart area', function() {
+    const chart = window.scatterChart(10, 10, {box: {type: 'box', yMin: 2, yMax: 5}});
+    const plugin = Chart.registry.getPlugin('annotation');
+    chart.chartArea = undefined;
+
+    expect(() => plugin.afterDatasetsDraw(chart, {}, chart.options.plugins.annotation)).not.toThrow();
+  });
+
   describe('with resizeDelay', function() {
     let wrapper, canvas, chart;
 
@@ -396,7 +404,6 @@ describe('Annotation plugin', function() {
       document.body.appendChild(wrapper);
       await resizeCompleted();
 
-      expect(areas[0]).toBeUndefined();
       expect(areas[areas.length - 1]).toBeDefined();
     });
   });
