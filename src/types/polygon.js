@@ -72,6 +72,7 @@ PolygonAnnotation.defaults = {
   borderJoinStyle: 'miter',
   borderShadowColor: 'transparent',
   borderWidth: 1,
+  clip: undefined,
   display: true,
   hitTolerance: 0,
   init: undefined,

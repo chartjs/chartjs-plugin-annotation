@@ -132,10 +132,12 @@ LineAnnotation.defaults = {
     start: Object.assign({}, arrowHeadsDefaults),
     width: 6
   },
+  borderCapStyle: 'butt',
   borderDash: [],
   borderDashOffset: 0,
   borderShadowColor: 'transparent',
   borderWidth: 2,
+  clip: undefined,
   curve: false,
   controlPoint: {
     y: '-50%'

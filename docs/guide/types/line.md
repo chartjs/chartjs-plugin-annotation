@@ -52,6 +52,7 @@ The following options are available for line annotations.
 | Name | Type | [Scriptable](../options.md#scriptable-options) | Default
 | ---- | ---- | :----: | ----
 | [`arrowHeads`](#arrow-heads) | `{start: object, end:object}` | Yes |
+| [`borderCapStyle`](#styling) | `string` | Yes | `'butt'`
 | [`borderWidth`](#styling) | `number` | Yes | `2`
 | [`controlPoint`](#general) | `number` \| `string` \| `{x: number | string, y: number | string}` | Yes | `{y:'-50%'}`
 | [`curve`](#general) | `boolean` | Yes | `false`
@@ -84,6 +85,7 @@ If `scaleID` is unset, then `xScaleID` and `yScaleID` are used to draw a line fr
 | Name | Description
 | ---- | ----
 | `adjustScaleRange` | Should the scale range be adjusted if this annotation is out of range.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`clip`](../configuration.md#top-level-options) option of the plugin is used.
 | `controlPoint` | if `curve` is enabled, it configures the control point to drawn the curve, calculated in pixels. It can be set by a string in percentage format `'number%'` which are representing the percentage of the distance between the start and end point from the center.
 | `curve` | Whether or not a quadratic [Bézier curve](https://developer.mozilla.org/en-US/docs/Glossary/Bezier_curve) is drawn.
 | `display` | Whether or not this annotation is visible.
@@ -105,6 +107,7 @@ If `scaleID` is unset, then `xScaleID` and `yScaleID` are used to draw a line fr
 
 | Name | Description
 | ---- | ----
+| `borderCapStyle` | Shape of the line ends and dash ends. Accepts `'butt'`, `'round'` or `'square'`. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineCap).
 | `borderColor` | Stroke color.
 | `borderDash` | Length and spacing of dashes. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setLineDash).
 | `borderDashOffset` | Offset for line dashes. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineDashOffset).
@@ -133,6 +136,7 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 | `borderShadowColor` | [`Color`](../options.md#color) | `'transparent'` | The color of border shadow of the box where the label is located. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/shadowColor).
 | `borderWidth` | `number` | `0` | The border line width (in pixels).
 | [`callout`](#callout) | `object` | | Can connect the label to the line. See [callout](#callout).
+| `clip` | `boolean` | `undefined` | Whether or not the label is clipped to the chart area. If `undefined`, the annotation `clip` is used.
 | [`color`](#fonts-and-colors) | [`Color`\|`Color[]`](../options#color) | `'#fff'` | Text color.
 | `content` | `string`\|`string[]`\|[`Image`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image)\|[`HTMLCanvasElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) | `null` | The content to show in the label.
 | `display` | `boolean` | `false` | Whether or not the label is shown.
@@ -154,6 +158,8 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 | `xAdjust` | `number` | `0` | Adjustment along x-axis (left-right) of label relative to computed position. Negative values move the label left, positive right.
 | `yAdjust` | `number` | `0` | Adjustment along y-axis (top-bottom) of label relative to computed position. Negative values move the label up, positive down.
 | `z` | `number` | `0` | It determines the drawing stack level of the label element, with same `drawTime`.
+
+See the [label spacing sample](../../samples/line/labelSpacing.md) for a scriptable `yAdjust` that adapts to changes in the scale range.
 
 ### borderRadius
 

@@ -10,6 +10,7 @@ The following options are available for all annotations.
 | [`borderDash`](#styling) | `number[]` | Yes | `[]`
 | [`borderDashOffset`](#styling) | `number` | Yes | `0`
 | [`borderShadowColor`](#styling) | [`Color`](../options.md#color) | Yes | `'transparent'`
+| [`clip`](#general) | `boolean` | Yes | `undefined`
 | [`display`](#general) | `boolean` | Yes | `true`
 | [`drawTime`](#general) | `string`\|`number` | Yes | `'afterDatasetsDraw'`
 | [`hitTolerance`](#general) | `number` | Yes | `0` 
