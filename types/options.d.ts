@@ -92,6 +92,11 @@ export interface ControlPointOptions {
 
 export interface LineAnnotationOptions extends CoreAnnotationOptions {
   arrowHeads?: Scriptable<ArrowHeadsOptions, PartialEventContext>,
+  /**
+   * Line cap style. See MDN.
+   * @default 'butt'
+   */
+  borderCapStyle?: Scriptable<CanvasLineCap, PartialEventContext>,
   curve?: Scriptable<boolean, PartialEventContext>,
   controlPoint?: Scriptable<number | string | ControlPointOptions, PartialEventContext>,
   endValue?: Scriptable<number | string | undefined, PartialEventContext>,

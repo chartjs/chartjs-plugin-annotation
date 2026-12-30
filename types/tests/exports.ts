@@ -31,6 +31,7 @@ const chart = new Chart('id', {
         },
         annotations: [{
           type: 'line',
+          borderCapStyle: 'round',
           drawTime: 1,
           scaleID: () => undefined,
           value: () => undefined,
