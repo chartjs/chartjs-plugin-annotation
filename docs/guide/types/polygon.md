@@ -61,9 +61,9 @@ The following options are available for polygon annotations.
 | [`rotation`](#general) | `number` | Yes | `0`
 | [`sides`](#general) | `number` | Yes | `3`
 | [`xAdjust`](#general) | `number` | Yes | `0`
-| [`xValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`xValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 | [`yAdjust`](#general) | `number` | Yes | `0`
-| [`yValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`yValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 
 !!!include(./guide/types/_commonOptions.md)!!!
 
