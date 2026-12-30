@@ -52,6 +52,7 @@ The following options are available for line annotations.
 | Name | Type | [Scriptable](../options.md#scriptable-options) | Default
 | ---- | ---- | :----: | ----
 | [`arrowHeads`](#arrow-heads) | `{start: object, end:object}` | Yes |
+| [`borderCapStyle`](#styling) | `string` | Yes | `'butt'`
 | [`borderWidth`](#styling) | `number` | Yes | `2`
 | [`controlPoint`](#general) | `number` \| `string` \| `{x: number | string, y: number | string}` | Yes | `{y:'-50%'}`
 | [`curve`](#general) | `boolean` | Yes | `false`
@@ -105,6 +106,7 @@ If `scaleID` is unset, then `xScaleID` and `yScaleID` are used to draw a line fr
 
 | Name | Description
 | ---- | ----
+| `borderCapStyle` | Shape of the line ends and dash ends. Accepts `'butt'`, `'round'` or `'square'`. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineCap).
 | `borderColor` | Stroke color.
 | `borderDash` | Length and spacing of dashes. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setLineDash).
 | `borderDashOffset` | Offset for line dashes. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/lineDashOffset).
@@ -154,6 +156,8 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 | `xAdjust` | `number` | `0` | Adjustment along x-axis (left-right) of label relative to computed position. Negative values move the label left, positive right.
 | `yAdjust` | `number` | `0` | Adjustment along y-axis (top-bottom) of label relative to computed position. Negative values move the label up, positive down.
 | `z` | `number` | `0` | It determines the drawing stack level of the label element, with same `drawTime`.
+
+See the [label spacing sample](../../samples/line/labelSpacing.md) for a scriptable `yAdjust` that adapts to changes in the scale range.
 
 ### borderRadius
 
