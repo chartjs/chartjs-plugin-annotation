@@ -54,7 +54,7 @@ The following options are available for line annotations.
 | [`arrowHeads`](#arrow-heads) | `{start: object, end:object}` | Yes |
 | [`borderCapStyle`](#styling) | `string` | Yes | `'butt'`
 | [`borderWidth`](#styling) | `number` | Yes | `2`
-| [`controlPoint`](#general) | `number` \| `string` \| `{x: number | string, y: number | string}` | Yes | `{y:'-50%'}`
+| [`controlPoint`](#general) | `number` \| `string` \| `{x: number \| string, y: number \| string}` | Yes | `{y:'-50%'}`
 | [`curve`](#general) | `boolean` | Yes | `false`
 | [`endValue`](#positioning) | `number` | Yes | `undefined`
 | [`label`](#label) | `object` | Yes |

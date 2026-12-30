@@ -7,10 +7,9 @@ prev: false
 
 <script setup>
 import { onMounted } from 'vue'
-import { useRouter, withBase } from 'vitepress'
+import { withBase } from 'vitepress'
 
-const router = useRouter()
-onMounted(() => router.go(withBase('/samples/intro')))
+onMounted(() => window.location.replace(withBase('/samples/intro.html')))
 </script>
 
 # Samples

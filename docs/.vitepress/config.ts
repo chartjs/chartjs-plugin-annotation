@@ -2,6 +2,7 @@ import {defineConfigWithTheme} from 'vitepress';
 import typedocSidebar from '../api/typedoc-sidebar.json';
 import {version} from './docs-version.json';
 import {chartEditor} from './markdown/chart-editor';
+import {checkIncludes} from './markdown/check-includes';
 import type {ChartjsThemeConfig} from './theme-config';
 import {versionsNav} from './versions';
 
@@ -18,12 +19,15 @@ export default defineConfigWithTheme<ChartjsThemeConfig>({
   title: 'chartjs-plugin-annotation',
 
   markdown: {
-    config: chartEditor
+    config(md) {
+      chartEditor(md);
+      checkIncludes(md);
+    }
   },
 
-  vite: {
-    optimizeDeps: {
-      exclude: ['chartjs-plugin-annotation']
+  transformPageData(pageData) {
+    if (pageData.relativePath.startsWith('api/')) {
+      pageData.frontmatter.editLink = false;
     }
   },
 
@@ -38,6 +42,10 @@ export default defineConfigWithTheme<ChartjsThemeConfig>({
       repo,
       branch: 'master',
       dir: 'docs'
+    },
+
+    editLink: {
+      pattern: `https://github.com/${repo}/edit/master/docs/:path`
     },
 
     search: {

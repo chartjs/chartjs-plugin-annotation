@@ -39,8 +39,10 @@ overrides:
     parser: "@typescript-eslint/parser"
     parserOptions:
       ecmaVersion: 2022
+    plugins: ["@typescript-eslint"]
     rules:
       no-unused-vars: "off"
+      "@typescript-eslint/no-unused-vars": "error"
   - files:
       - "docs/.vitepress/**/*.vue"
     extends:
@@ -50,7 +52,10 @@ overrides:
       parser: "@typescript-eslint/parser"
       ecmaVersion: 2022
       sourceType: module
+    plugins: ["@typescript-eslint"]
     rules:
       no-new-func: "off"
+      no-unused-vars: "off"
+      "@typescript-eslint/no-unused-vars": "error"
       vue/multi-word-component-names: "off"
       vue/no-v-html: "off"

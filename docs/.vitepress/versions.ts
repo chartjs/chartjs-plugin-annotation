@@ -7,6 +7,7 @@ const EXCLUDE = /^0\.[0-4]\./;
 
 const PACKAGE = 'chartjs-plugin-annotation';
 const REPO = 'chartjs/chartjs-plugin-annotation';
+const SITE = 'https://www.chartjs.org/chartjs-plugin-annotation';
 
 interface Version {
   name: string
@@ -91,11 +92,12 @@ export async function versionsNav(
   }
 
   const documentation: DefaultTheme.NavItemWithLink[] = [
-    {text: 'Development (master)', link: '/chartjs-plugin-annotation/master/', target: '_self'},
+    {text: 'Development (master)', link: `${SITE}/master/`, target: '_self', noIcon: true},
     ...collapse(versions, 2).map((version) => ({
       text: version.name + suffix(version.tag),
-      link: `/chartjs-plugin-annotation/${version.name}/`,
+      link: `${SITE}/${version.name}/`,
       target: '_self',
+      noIcon: true,
     })),
   ];
 
