@@ -31,7 +31,11 @@ describe('Ellipse annotation', function() {
                 xMax: 3,
                 yMin: 1,
                 yMax: 3,
-                init: true
+                init: true,
+                label: {
+                  display: true,
+                  content: ['first line', 'second line']
+                }
               }
             }
           }
@@ -43,8 +47,13 @@ describe('Ellipse annotation', function() {
 
     expect(center.centerX).not.toBe(center.centerY);
     expect(ellipse.width).toBe(0);
+    expect(ellipse.height).toBe(0);
     expect(ellipse.centerX).toBe(center.centerX);
     expect(ellipse.centerY).toBe(center.centerY);
+    expect(ellipse.label.width).toBe(0);
+    expect(ellipse.label.height).toBe(0);
+    expect(ellipse.label.x).toBe(center.centerX);
+    expect(ellipse.label.y).toBe(center.centerY);
   });
 
   describe('inRange', function() {

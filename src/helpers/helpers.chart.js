@@ -179,12 +179,13 @@ export function resolveLineProperties(chart, options) {
  */
 export function resolveBoxAndLabelProperties(chart, options) {
   const properties = resolveBoxProperties(chart, options);
-  properties.initProperties = initAnimationProperties(chart, properties, options);
+  const initProperties = initAnimationProperties(chart, properties, options);
+  properties.initProperties = initProperties;
   properties.elements = [{
     type: 'label',
     optionScope: 'label',
     properties: resolveLabelElementProperties(chart, properties, options),
-    initProperties: properties.initProperties
+    initProperties: initProperties && {x: initProperties.centerX, y: initProperties.centerY, ...initProperties}
   }];
   return properties;
 }
