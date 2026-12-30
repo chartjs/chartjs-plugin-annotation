@@ -54,22 +54,22 @@ export interface CoreAnnotationOptions extends AnnotationEvents, ShadowOptions, 
   hitTolerance?: Scriptable<number, PartialEventContext>,
   init?: ScriptableInit,
   id?: string,
-  xMax?: Scriptable<ScaleValue, PartialEventContext>,
-  xMin?: Scriptable<ScaleValue, PartialEventContext>,
-  xScaleID?: Scriptable<string, PartialEventContext>,
-  yMax?: Scriptable<ScaleValue, PartialEventContext>,
-  yMin?: Scriptable<ScaleValue, PartialEventContext>,
-  yScaleID?: Scriptable<string, PartialEventContext>,
+  xMax?: Scriptable<ScaleValue | undefined, PartialEventContext>,
+  xMin?: Scriptable<ScaleValue | undefined, PartialEventContext>,
+  xScaleID?: Scriptable<string | undefined, PartialEventContext>,
+  yMax?: Scriptable<ScaleValue | undefined, PartialEventContext>,
+  yMin?: Scriptable<ScaleValue | undefined, PartialEventContext>,
+  yScaleID?: Scriptable<string | undefined, PartialEventContext>,
   z?: Scriptable<number, PartialEventContext>
 }
 
 interface AnnotationPointCoordinates {
-  xValue?: Scriptable<ScaleValue, PartialEventContext>,
-  yValue?: Scriptable<ScaleValue, PartialEventContext>,
+  xValue?: Scriptable<ScaleValue | undefined, PartialEventContext>,
+  yValue?: Scriptable<ScaleValue | undefined, PartialEventContext>,
 }
 
 export interface ArrowHeadOptions extends ShadowOptions {
-  backgroundColor?: Scriptable<Color, PartialEventContext>,
+  backgroundColor?: Scriptable<Color | undefined, PartialEventContext>,
   borderColor?: Scriptable<Color, PartialEventContext>,
   borderDash?: Scriptable<number[], PartialEventContext>,
   borderDashOffset?: Scriptable<number, PartialEventContext>,
@@ -81,23 +81,23 @@ export interface ArrowHeadOptions extends ShadowOptions {
 }
 
 export interface ArrowHeadsOptions extends ArrowHeadOptions{
-  end?: ArrowHeadOptions,
-  start?: ArrowHeadOptions,
+  end?: Scriptable<ArrowHeadOptions, PartialEventContext>,
+  start?: Scriptable<ArrowHeadOptions, PartialEventContext>,
 }
 
 export interface ControlPointOptions {
-  x?: Scriptable<number | string, PartialEventContext>,
+  x?: Scriptable<number | string | undefined, PartialEventContext>,
   y?: Scriptable<number | string, PartialEventContext>,
 }
 
 export interface LineAnnotationOptions extends CoreAnnotationOptions {
-  arrowHeads?: ArrowHeadsOptions,
+  arrowHeads?: Scriptable<ArrowHeadsOptions, PartialEventContext>,
   curve?: Scriptable<boolean, PartialEventContext>,
   controlPoint?: Scriptable<number | string | ControlPointOptions, PartialEventContext>,
-  endValue?: Scriptable<number|string, PartialEventContext>,
+  endValue?: Scriptable<number | string | undefined, PartialEventContext>,
   label?: LabelOptions,
-  scaleID?: Scriptable<string, PartialEventContext>,
-  value?: Scriptable<number|string, PartialEventContext>
+  scaleID?: Scriptable<string | undefined, PartialEventContext>,
+  value?: Scriptable<number | string | undefined, PartialEventContext>
 }
 
 export interface BoxAnnotationOptions extends CoreAnnotationOptions {
@@ -134,7 +134,7 @@ export interface EllipseAnnotationOptions extends CoreAnnotationOptions {
 }
 
 export interface PointAnnotationOptions extends CoreAnnotationOptions, AnnotationPointCoordinates {
-  backgroundColor: Scriptable<Color, PartialEventContext>,
+  backgroundColor?: Scriptable<Color, PartialEventContext>,
   pointStyle?: Scriptable<PointStyle, PartialEventContext>,
   radius?: Scriptable<number, PartialEventContext>,
   rotation?: Scriptable<number, PartialEventContext>,
@@ -149,13 +149,14 @@ export interface LabelAnnotationOptions extends CoreAnnotationOptions, LabelType
 export interface DoughnutLabelAnnotationOptions extends AnnotationEvents, DoughnutLabelOptions, ShadowOptions {
   autoFit?: Scriptable<boolean, PartialEventContext>,
   autoHide?: Scriptable<boolean, PartialEventContext>,
+  hitTolerance?: Scriptable<number, PartialEventContext>,
   id?: string,
   init?: ScriptableInit,
   spacing?: Scriptable<number, PartialEventContext>
 }
 
 interface PolygonAnnotationOptions extends CoreAnnotationOptions, AnnotationPointCoordinates {
-  backgroundColor: Scriptable<Color, PartialEventContext>,
+  backgroundColor?: Scriptable<Color, PartialEventContext>,
   borderCapStyle?: Scriptable<CanvasLineCap, PartialEventContext>,
   borderJoinStyle?: Scriptable<CanvasLineJoin, PartialEventContext>,
   point?: PointAnnotationOptions,
