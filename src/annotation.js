@@ -177,7 +177,8 @@ function draw(chart, caller, clip) {
 
   const drawableElements = getDrawableElements(state.visibleElements, caller).sort((a, b) => a.element.options.z - b.element.options.z);
   for (const item of drawableElements) {
-    const elementClip = valueOrDefault(item.element.options.clip, clip);
+    const parentClip = item.parent ? valueOrDefault(item.parent.options.clip, clip) : clip;
+    const elementClip = valueOrDefault(item.element.options.clip, parentClip);
     if (elementClip && !clipped) {
       clipArea(ctx, chartArea);
       clipped = true;
@@ -202,7 +203,7 @@ function getDrawableElements(elements, caller) {
     if (el.elements && el.elements.length) {
       for (const sub of el.elements) {
         if (sub.options.display && sub.options.drawTime === caller) {
-          drawableElements.push({element: sub});
+          drawableElements.push({element: sub, parent: el});
         }
       }
     }
