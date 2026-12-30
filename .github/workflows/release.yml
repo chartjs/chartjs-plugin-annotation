@@ -123,8 +123,11 @@ jobs:
           publish_dir: dist/docs
           destination_dir: ${{ needs.release.outputs.version }}
 
+      # docs-config.sh replaces the placeholder in the config, so the second
+      # build needs it back.
       - name: Build docs (latest)
         run: |
+          git checkout -- docs/.vuepress/config.ts
           ./scripts/docs-config.sh "$VERSION"
           npm run docs
 
