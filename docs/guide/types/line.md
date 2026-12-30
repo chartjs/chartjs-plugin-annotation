@@ -157,6 +157,8 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 | `yAdjust` | `number` | `0` | Adjustment along y-axis (top-bottom) of label relative to computed position. Negative values move the label up, positive down.
 | `z` | `number` | `0` | It determines the drawing stack level of the label element, with same `drawTime`.
 
+See the [label spacing sample](../../samples/line/labelSpacing.md) for a scriptable `yAdjust` that adapts to changes in the scale range.
+
 ### borderRadius
 
 If this value is a number, it is applied to all corners of the rectangle (topLeft, topRight, bottomLeft, bottomRight). If this value is an object, the `topLeft` property defines the top-left corners border radius. Similarly, the `topRight`, `bottomLeft`, and `bottomRight` properties can also be specified. Omitted corners have radius of 0.
