@@ -61,7 +61,7 @@ The following options are available for line annotations.
 | [`scaleID`](#positioning) | `string` | Yes | `undefined`
 | [`value`](#positioning) | `number` | Yes | `undefined`
 
-!!!include(./guide/types/_commonOptions.md)!!!
+<!--@include: @/guide/types/_commonOptions.md-->
 
 ### General
 

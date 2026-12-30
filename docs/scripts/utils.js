@@ -81,7 +81,7 @@ export function getSpiral() {
     const y = centerX + angle * Math.sin(angle);
     ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = "#666";
+  ctx.strokeStyle = '#666';
   ctx.stroke();
   return canvas;
 }

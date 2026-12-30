@@ -77,7 +77,7 @@ The following options are available for label annotations.
 | [`yAdjust`](#general) | `number` | Yes | `0`
 | [`yValue`](#general) | `number` \| `string` | Yes | `undefined`
 
-!!!include(./guide/types/_commonOptions.md)!!!
+<!--@include: @/guide/types/_commonOptions.md-->
 
 ### General
 

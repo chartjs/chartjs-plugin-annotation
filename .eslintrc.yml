@@ -32,3 +32,25 @@ rules:
   es/no-regexp-s-flag: "error"
   es/no-regexp-unicode-property-escapes: "error"
   linebreak-style: ["error", "unix"]
+
+overrides:
+  - files:
+      - "docs/.vitepress/**/*.ts"
+    parser: "@typescript-eslint/parser"
+    parserOptions:
+      ecmaVersion: 2022
+    rules:
+      no-unused-vars: "off"
+  - files:
+      - "docs/.vitepress/**/*.vue"
+    extends:
+      - "plugin:vue/vue3-recommended"
+    parser: "vue-eslint-parser"
+    parserOptions:
+      parser: "@typescript-eslint/parser"
+      ecmaVersion: 2022
+      sourceType: module
+    rules:
+      no-new-func: "off"
+      vue/multi-word-component-names: "off"
+      vue/no-v-html: "off"

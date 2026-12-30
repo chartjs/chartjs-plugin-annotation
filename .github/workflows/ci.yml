@@ -26,6 +26,7 @@ jobs:
     - run: |
         npm ci
         npm run build
+        npm run typecheck:docs
         if [ "${{ runner.os }}" == "Windows" ]; then
           npm run lint
         else
