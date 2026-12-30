@@ -11,11 +11,11 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
+          node-version: 24
           cache: npm
-          node-version: 16
       - name: Test Build
         run: |
           npm ci
@@ -24,20 +24,42 @@ jobs:
   gh-release:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
+          node-version: 24
           cache: npm
-          node-version: 16
       - name: Build
         run: |
           npm ci
           ./scripts/docs-config.sh master
           npm run docs
-      - name: Release to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Generate docs deploy token
+        id: app-token
+        uses: actions/create-github-app-token@v3
         with:
-          github_token: ${{ secrets.GH_AUTH_TOKEN }}
+          client-id: ${{ vars.DOCS_DEPLOY_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_DEPLOY_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Resolve docs deploy bot user
+        id: bot
+        run: |
+          BOT_NAME="${APP_SLUG}[bot]"
+          echo "name=${BOT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "id=$(gh api "/users/${BOT_NAME}" --jq .id)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+
+      - name: Release to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ steps.app-token.outputs.token }}
+          user_name: ${{ steps.bot.outputs.name }}
+          user_email: ${{ steps.bot.outputs.id }}+${{ steps.bot.outputs.name }}@users.noreply.github.com
           publish_dir: dist/docs
           destination_dir: master

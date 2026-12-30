@@ -62,6 +62,7 @@ The following options are available for label annotations.
 | [`drawTime`](#general) | `string` | Yes | `'afterDatasetsDraw'`
 | [`borderJoinStyle`](#styling) | `string` | Yes | `'miter'`
 | [`borderWidth`](#styling) | `number`| Yes | `0`
+| [`clip`](#general) | `boolean` | Yes | `undefined`
 | [`color`](#styling) | [`Color`\|`Color[]`](../options.md#color) | Yes | `'black'`
 | [`content`](#general) | `string`\|`string[]`\|[`Image`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image)\|[`HTMLCanvasElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) | Yes | `null`
 | [`font`](#styling) | [`Font`\|`Font[]`](../options.md#font) | Yes | `{}`
@@ -85,12 +86,13 @@ The following options are available for label annotations.
 
 ### General
 
-The content will be rendered in the center of the chart.
+The content is rendered in the center of the largest circle that fits in the visible part of the inner circle of the chart. With a full doughnut, it is the center of the chart. If `autoFit` is `false`, the content is rendered in the center of the visible part.
 
 | Name | Description
 | ---- | ----
 | `autoFit` | If `true`, the label will be automatically fit inside the chart if its dimension is bigger than the available space.
 | `autoHide` | If `true`, the label will be automatically hidden if the dataset or its data items will be all hidden.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`common.clip`](../configuration.md#common) option is used and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 | `content` | The content to show in the annotation.
 | `display` | Whether or not this annotation is visible.
 | `drawTime` | See [drawTime](../options.md#draw-time).
@@ -98,7 +100,7 @@ The content will be rendered in the center of the chart.
 | `hitTolerance` | Amount of pixels to interact with annotations within some distance of the mouse point.
 | `id` | Identifies a unique id  for the annotation and it will be stored in the element context. When the annotations are defined by an object, the id is automatically set using the key used to store the annotations in the object. When the annotations are configured by an array, the id, passed by this option in the annotation, will be used. 
 | `rotation` | Rotation of the label in degrees.
-| `spacing` | The space in pixels between the inner radius of the chart and the label, including its background.
+| `spacing` | The space in pixels between the inner radius of the chart and the label, including its background. If `autoFit` is `false`, it is applied only to the background.
 | `textAlign` | Text alignment of label content when there's more than one line. Possible options are: `'left'`, `'start'`, `'center'`, `'end'`, `'right'`.
 | `width` | Overrides the width of the image or canvas element. Could be set in pixel by a number, or in percentage of current width of image or canvas element by a string. If undefined, uses the width of the image or canvas element. It is used only when the content is an image or canvas element.
 | `xAdjust` | Adjustment of label relative to computed position. Negative values move the label left, positive right.
@@ -134,7 +136,7 @@ A position can be set in 2 different values types:
 
 If this value is a string (possible options are `'start'`, `'center'`, `'end'` or a string in percentage format), it is applied to vertical and horizontal position in the box.
 
-If this value is an object, the `x` property defines the horizontal alignment in the label, with respect to the center point of the chart. Similarly, the `y` property defines the vertical alignment in the label, with respect to the center point of the chart. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
+If this value is an object, the `x` property defines the horizontal alignment in the label, with respect to the point where the content is rendered. Similarly, the `y` property defines the vertical alignment in the label, with respect to the point where the content is rendered. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
 
 #### borderRadius
 

@@ -39,6 +39,18 @@ describe('Annotation plugin', function() {
     console.warn = origWarn;
   });
 
+  it('should use the clip option of the annotation for its label', function() {
+    const chart = window.scatterChart(10, 10, {
+      box: {type: 'box', clip: false, label: {display: true, content: 'box'}},
+      ellipse: {type: 'ellipse', clip: false, label: {display: true, content: 'ellipse'}},
+      line: {type: 'line', scaleID: 'y', value: 5, clip: false, label: {display: true, content: 'line', clip: true}}
+    });
+    const elements = window.getAnnotationElements(chart);
+
+    expect(elements.map(element => element.options.clip)).toEqual([false, false, false]);
+    expect(elements.map(element => element.label.options.clip)).toEqual([false, false, true]);
+  });
+
   it('should emit console warning when unknown scale id is used', function() {
     const origWarn = console.warn;
     console.warn = jasmine.createSpy('warn');

@@ -62,7 +62,7 @@ describe('Doughnut label annotation', function() {
   });
 
   describe('spacing', function() {
-    const createLabel = function(circumference, options, canvas, rotation = -90) {
+    const createLabel = function(circumference, options, canvas, rotation = -90, cutout = '50%') {
       const chart = window.acquireChart({
         type: 'doughnut',
         data: {
@@ -75,6 +75,7 @@ describe('Doughnut label annotation', function() {
           animation: false,
           circumference,
           rotation,
+          cutout,
           plugins: {
             legend: false,
             annotation: {
@@ -139,6 +140,38 @@ describe('Doughnut label annotation', function() {
             }
           }
         }
+      });
+    }
+
+    for (const [rotation, canvas] of [[-80, {width: 512, height: 512}], [-135, {width: 512, height: 256}], [-45, {width: 256, height: 512}]]) {
+      it(`should keep the circle around the label in the visible inner circle, with rotation ${rotation}`, function() {
+        const {chart, element, innerRadius, labelRadius} = createLabel(90, {spacing: 0}, canvas, rotation, '80%');
+        const {left, top, right, bottom} = chart.chartArea;
+        const {centerX, centerY, _centerX, _centerY} = element;
+        expect(labelRadius).toBeGreaterThan(0);
+        expect(centerX - labelRadius).toBeGreaterThanOrEqual(left - 0.001);
+        expect(centerY - labelRadius).toBeGreaterThanOrEqual(top - 0.001);
+        expect(centerX + labelRadius).toBeLessThanOrEqual(right + 0.001);
+        expect(centerY + labelRadius).toBeLessThanOrEqual(bottom + 0.001);
+        expect(Math.hypot(centerX - _centerX, centerY - _centerY) + labelRadius).toBeLessThanOrEqual(innerRadius + 0.001);
+      });
+    }
+
+    it('should not move the label when autoFit is false', function() {
+      for (const spacing of [0, 20]) {
+        const {element, innerRadius} = createLabel(90, {spacing, autoFit: false, font: {size: 12}});
+        expect(element.centerX).toBeCloseTo(element._centerX - innerRadius / 2);
+        expect(element.centerY).toBeCloseTo(element._centerY - innerRadius / 2);
+      }
+    });
+
+    for (const rotation of [-90, 90]) {
+      it(`should not draw the background when it is out of the visible inner circle, with rotation ${rotation}`, function() {
+        const canvas = {width: 512, height: 256};
+        const {innerRadius} = createLabel(180, {spacing: 0}, canvas, rotation);
+        expect(createLabel(180, {spacing: innerRadius / 2 - 1}, canvas, rotation).element._radius).toBeCloseTo(innerRadius / 2 + 1);
+        expect(createLabel(180, {spacing: innerRadius / 2}, canvas, rotation).element._radius).toBe(0);
+        expect(createLabel(180, {spacing: innerRadius / 2 + 1}, canvas, rotation).element._radius).toBe(0);
       });
     }
 

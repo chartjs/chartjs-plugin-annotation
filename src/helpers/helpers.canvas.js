@@ -101,6 +101,9 @@ export function measureLabelSize(ctx, options) {
  */
 export function drawBox(ctx, rect, options) {
   const {x, y, width, height} = rect;
+  if (width < 0 || height < 0) {
+    return;
+  }
   ctx.save();
   setShadowStyle(ctx, options);
   const stroke = setBorderStyle(ctx, options);

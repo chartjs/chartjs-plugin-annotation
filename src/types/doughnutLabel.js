@@ -1,5 +1,5 @@
 import {Element, DoughnutController} from 'chart.js';
-import {drawLabel, measureLabelSize, translate, shouldFit, inLabelRange, getElementCenterPoint, measureLabelRectangle, setBorderStyle, initAnimationProperties} from '../helpers';
+import {drawLabel, measureLabelSize, translate, shouldFit, inLabelRange, getElementCenterPoint, measureLabelRectangle, setBorderStyle, initAnimationProperties, clamp} from '../helpers';
 import {TAU, getAngleFromPoint} from 'chart.js/helpers';
 
 export default class DoughnutLabelAnnotation extends Element {
@@ -65,6 +65,7 @@ DoughnutLabelAnnotation.defaults = {
   borderJoinStyle: 'miter',
   borderShadowColor: 'transparent',
   borderWidth: 0,
+  clip: undefined,
   color: 'black',
   content: null,
   display: true,
@@ -132,9 +133,14 @@ function getControllerMeta({chartArea}, options, meta) {
     bottom: Math.min(y + innerRadius, bottom)
   };
   const space = options.spacing + options.borderWidth / 2;
-  const _radius = Math.max(innerRadius - space, 0);
-  const _counterclockwise = (square.top + square.bottom) / 2 > y;
+  const center = {
+    x: (square.left + square.right) / 2,
+    y: (square.top + square.bottom) / 2
+  };
+  const _counterclockwise = center.y > y;
   const side = _counterclockwise ? top + space : bottom - space;
+  const hiddenSize = _counterclockwise ? side - y : y - side;
+  const _radius = innerRadius - space > hiddenSize ? Math.max(innerRadius - space, 0) : 0;
   const angles = getAngles(side, x, y, _radius);
   const controllerMeta = {
     _centerX: x,
@@ -146,7 +152,7 @@ function getControllerMeta({chartArea}, options, meta) {
   const {point, radius} = getInscribedCircle({x, y}, innerRadius, square);
   return {
     controllerMeta,
-    point,
+    point: options.autoFit ? point : center,
     radius: Math.max(radius - space, 0)
   };
 }
@@ -163,8 +169,8 @@ function getInscribedCircle({x, y}, innerRadius, {left, top, right, bottom}) {
   radius = Math.max(Math.min(radius, (right - left) / 2, (bottom - top) / 2), 0);
   return {
     point: {
-      x: Math.max(left + radius, Math.min(right - radius, x)),
-      y: Math.max(top + radius, Math.min(bottom - radius, y))
+      x: clamp(x, left + radius, right - radius),
+      y: clamp(y, top + radius, bottom - radius)
     },
     radius
   };

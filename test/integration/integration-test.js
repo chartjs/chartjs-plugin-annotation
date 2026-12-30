@@ -22,7 +22,8 @@ describe('Integration Tests', () => {
   fs.mkdirSync(tmpDir);
 
   const distDir = path.resolve('./');
-  const archiveName = exec(`npm --quiet pack ${distDir}`, {cwd: tmpDir});
+  // prepack would build again and print to the output the name is read from.
+  const archiveName = exec(`npm --quiet pack --ignore-scripts ${distDir}`, {cwd: tmpDir});
   fs.renameSync(
     path.join(tmpDir, archiveName),
     path.join(tmpDir, 'plugin.tgz'),

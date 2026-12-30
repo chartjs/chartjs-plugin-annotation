@@ -140,4 +140,28 @@ describe('Ellipse annotation', function() {
       });
     }
   });
+
+  describe('non-positive dimensions', function() {
+    const createEllipse = (options) => {
+      const chart = window.scatterChart(10, 10, {test: {type: 'ellipse', xMin: 2, xMax: 8, yMin: 2, yMax: 8, ...options}});
+      return {ctx: chart.ctx, element: window.getAnnotationElements(chart)[0]};
+    };
+
+    it('should not throw when the size is negative', function() {
+      for (const size of [{width: -10}, {height: -10}]) {
+        const {ctx, element} = createEllipse();
+        Object.assign(element, size);
+        expect(() => element.draw(ctx)).not.toThrow();
+      }
+    });
+
+    it('should draw the border when the size is zero', function() {
+      for (const options of [{xMin: 5, xMax: 5}, {yMin: 5, yMax: 5}]) {
+        const {ctx, element} = createEllipse(options);
+        spyOn(ctx, 'stroke');
+        element.draw(ctx);
+        expect(ctx.stroke).toHaveBeenCalled();
+      }
+    });
+  });
 });
