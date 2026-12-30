@@ -39,6 +39,18 @@ describe('Annotation plugin', function() {
     console.warn = origWarn;
   });
 
+  it('should use the clip option of the annotation for its label', function() {
+    const chart = window.scatterChart(10, 10, {
+      box: {type: 'box', clip: false, label: {display: true, content: 'box'}},
+      ellipse: {type: 'ellipse', clip: false, label: {display: true, content: 'ellipse'}},
+      line: {type: 'line', scaleID: 'y', value: 5, clip: false, label: {display: true, content: 'line', clip: true}}
+    });
+    const elements = window.getAnnotationElements(chart);
+
+    expect(elements.map(element => element.options.clip)).toEqual([false, false, false]);
+    expect(elements.map(element => element.label.options.clip)).toEqual([false, false, true]);
+  });
+
   it('should emit console warning when unknown scale id is used', function() {
     const origWarn = console.warn;
     console.warn = jasmine.createSpy('warn');
@@ -328,5 +340,83 @@ describe('Annotation plugin', function() {
       expect(counts).toEqual([2, 3, 4]);
     });
 
+  });
+
+  it('should not throw when drawing without chart area', function() {
+    const chart = window.scatterChart(10, 10, {box: {type: 'box', yMin: 2, yMax: 5}});
+    const plugin = Chart.registry.getPlugin('annotation');
+    chart.chartArea = undefined;
+
+    expect(() => plugin.afterDatasetsDraw(chart, {}, chart.options.plugins.annotation)).not.toThrow();
+  });
+
+  describe('with resizeDelay', function() {
+    let wrapper, canvas, chart;
+
+    const resizeCompleted = () => new Promise((resolve) => setTimeout(resolve, 300));
+
+    const createChart = (plugins) => new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: [1, 2, 3],
+        datasets: [{data: [12, 19, 3]}]
+      },
+      options: {
+        animation: false,
+        resizeDelay: 50,
+        plugins: {
+          annotation: {
+            annotations: [{type: 'box', yMin: 2, yMax: 5}]
+          }
+        }
+      },
+      plugins
+    });
+
+    beforeEach(function() {
+      wrapper = document.createElement('div');
+      wrapper.style.width = '600px';
+      canvas = document.createElement('canvas');
+      wrapper.appendChild(canvas);
+    });
+
+    afterEach(function() {
+      if (chart) {
+        chart.destroy();
+        chart = null;
+      }
+      wrapper.remove();
+    });
+
+    it('should not throw when the container is resized during chart creation', async function() {
+      const shrink = {
+        id: 'shrink',
+        resize() {
+          wrapper.style.width = '500px';
+        }
+      };
+      document.body.appendChild(wrapper);
+
+      expect(() => {
+        chart = createChart([shrink]);
+      }).not.toThrow();
+      await resizeCompleted();
+    });
+
+    it('should not throw when the canvas is attached after chart creation', async function() {
+      const areas = [];
+      const recorder = {
+        id: 'recorder',
+        afterDraw({chartArea}) {
+          areas.push(chartArea);
+        }
+      };
+
+      chart = createChart([recorder]);
+      document.body.appendChild(wrapper);
+      await resizeCompleted();
+
+      expect(areas[areas.length - 1]).toBeDefined();
+    });
   });
 });

@@ -8,7 +8,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - uses: preactjs/compressed-size-action@v2
+    - uses: actions/checkout@v7
+    - uses: preactjs/compressed-size-action@v3
       with:
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
+        install-script: npm ci
+        build-script: npm run build

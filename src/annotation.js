@@ -1,5 +1,5 @@
 import {Chart} from 'chart.js';
-import {clipArea, unclipArea, isObject, isArray} from 'chart.js/helpers';
+import {clipArea, unclipArea, isObject, isArray, valueOrDefault} from 'chart.js/helpers';
 import {handleEvent, eventHooks, updateListeners} from './events';
 import {invokeHook, elementHooks, updateHooks} from './hooks';
 import {adjustScaleRange, verifyScaleOptions} from './scale';
@@ -166,18 +166,30 @@ export default {
 
 function draw(chart, caller, clip) {
   const {ctx, chartArea} = chart;
+
+  if (!chartArea) {
+    return;
+  }
+
   const state = chartStates.get(chart);
 
-  if (clip) {
-    clipArea(ctx, chartArea);
-  }
+  let clipped = false;
 
   const drawableElements = getDrawableElements(state.visibleElements, caller).sort((a, b) => a.element.options.z - b.element.options.z);
   for (const item of drawableElements) {
+    const parentClip = item.parent ? valueOrDefault(item.parent.options.clip, clip) : clip;
+    const elementClip = valueOrDefault(item.element.options.clip, parentClip);
+    if (elementClip && !clipped) {
+      clipArea(ctx, chartArea);
+      clipped = true;
+    } else if (!elementClip && clipped) {
+      unclipArea(ctx);
+      clipped = false;
+    }
     drawElement(ctx, chartArea, state, item);
   }
 
-  if (clip) {
+  if (clipped) {
     unclipArea(ctx);
   }
 }
@@ -191,7 +203,7 @@ function getDrawableElements(elements, caller) {
     if (el.elements && el.elements.length) {
       for (const sub of el.elements) {
         if (sub.options.display && sub.options.drawTime === caller) {
-          drawableElements.push({element: sub});
+          drawableElements.push({element: sub, parent: el});
         }
       }
     }

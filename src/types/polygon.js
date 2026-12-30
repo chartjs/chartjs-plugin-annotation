@@ -72,6 +72,7 @@ PolygonAnnotation.defaults = {
   borderJoinStyle: 'miter',
   borderShadowColor: 'transparent',
   borderWidth: 1,
+  clip: undefined,
   display: true,
   hitTolerance: 0,
   init: undefined,
@@ -102,7 +103,7 @@ PolygonAnnotation.defaultRoutes = {
   backgroundColor: 'color'
 };
 
-function buildPointElement({centerX, centerY}, {radius, borderWidth, hitTolerance}, rad) {
+function buildPointElement({centerX, centerY}, {radius, borderWidth, hitTolerance, point: pointOptions}, rad) {
   const hitSize = (borderWidth + hitTolerance) / 2;
   const sin = Math.sin(rad);
   const cos = Math.cos(rad);
@@ -116,7 +117,8 @@ function buildPointElement({centerX, centerY}, {radius, borderWidth, hitToleranc
       centerX: point.x,
       centerY: point.y,
       bX: centerX + sin * (radius + hitSize),
-      bY: centerY - cos * (radius + hitSize)
+      bY: centerY - cos * (radius + hitSize),
+      radius: pointOptions.radius
     }
   };
 }
