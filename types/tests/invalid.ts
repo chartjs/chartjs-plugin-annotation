@@ -1,4 +1,4 @@
-import { AnnotationOptions, ArrowHeadOptions, BoxAnnotationOptions, CalloutOptions, DoughnutLabelAnnotationOptions, LabelAnnotationOptions, LineAnnotationOptions, PointAnnotationOptions, PolygonAnnotationOptions } from '../index';
+import { AnnotationOptions, ArrowHeadOptions, BoxAnnotationOptions, CalloutOptions, DoughnutLabelAnnotationOptions, EllipseAnnotationOptions, LabelAnnotationOptions, LineAnnotationOptions, PointAnnotationOptions, PolygonAnnotationOptions } from '../index';
 
 type Rejects<T, V> = [V] extends [T] ? false : true;
 
@@ -16,3 +16,5 @@ export const arrowLength: Rejects<ArrowHeadOptions['length'], string> = true;
 export const radius: Rejects<PointAnnotationOptions['radius'], string> = true;
 export const sides: Rejects<PolygonAnnotationOptions['sides'], string> = true;
 export const autoFit: Rejects<DoughnutLabelAnnotationOptions['autoFit'], string> = true;
+export const textWrap: Rejects<NonNullable<BoxAnnotationOptions['label']>['textWrap'], string> = true;
+export const ellipseTextWrap: Rejects<keyof NonNullable<EllipseAnnotationOptions['label']>, 'textWrap'> = true;
