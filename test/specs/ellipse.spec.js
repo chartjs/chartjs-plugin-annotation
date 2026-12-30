@@ -3,6 +3,50 @@ describe('Ellipse annotation', function() {
 
   const rotated = window.helpers.rotated;
 
+  it('should start the initial animation from the center', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              ellipse: {
+                type: 'ellipse',
+                xMin: 1,
+                xMax: 3,
+                yMin: 1,
+                yMax: 3,
+                init: true
+              }
+            }
+          }
+        }
+      }
+    });
+    const [ellipse] = window.getAnnotationElements(chart);
+    const center = ellipse.getProps(['centerX', 'centerY'], true);
+
+    expect(center.centerX).not.toBe(center.centerY);
+    expect(ellipse.width).toBe(0);
+    expect(ellipse.centerX).toBe(center.centerX);
+    expect(ellipse.centerY).toBe(center.centerY);
+  });
+
   describe('inRange', function() {
 
     for (const rotation of [0, 45, 90, 135, 180, 225, 270, 315]) {
