@@ -7,6 +7,7 @@ export const content: Rejects<AnnotationOptions, {type: 'label'}> = true;
 export const borderWidth: Rejects<BoxAnnotationOptions['borderWidth'], string> = true;
 export const borderWidthUndefined: Rejects<BoxAnnotationOptions['borderWidth'], () => undefined> = true;
 export const xMin: Rejects<BoxAnnotationOptions['xMin'], boolean> = true;
+export const clip: Rejects<BoxAnnotationOptions['clip'], string> = true;
 export const drawTime: Rejects<BoxAnnotationOptions['drawTime'], 'afterUpdate'> = true;
 export const position: Rejects<LabelAnnotationOptions['position'], 'left'> = true;
 export const textAlign: Rejects<LabelAnnotationOptions['textAlign'], 'middle'> = true;

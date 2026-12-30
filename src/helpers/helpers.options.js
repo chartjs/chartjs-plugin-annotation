@@ -6,14 +6,15 @@ const toPercent = (s) => parseFloat(s) / 100;
 const toPositivePercent = (s) => clamp(toPercent(s), 0, 1);
 
 const boxAppering = (x, y) => ({x, y, x2: x, y2: y, width: 0, height: 0});
+const pointAppering = (centerX, centerY) => ({centerX, centerY, radius: 0, width: 0, height: 0});
 const defaultInitAnimation = {
   box: (properties) => boxAppering(properties.centerX, properties.centerY),
   doughnutLabel: (properties) => boxAppering(properties.centerX, properties.centerY),
   ellipse: (properties) => ({centerX: properties.centerX, centerY: properties.centerX, radius: 0, width: 0, height: 0}),
   label: (properties) => boxAppering(properties.centerX, properties.centerY),
   line: (properties) => boxAppering(properties.x, properties.y),
-  point: (properties) => ({centerX: properties.centerX, centerY: properties.centerY, radius: 0, width: 0, height: 0}),
-  polygon: (properties) => boxAppering(properties.centerX, properties.centerY)
+  point: (properties) => pointAppering(properties.centerX, properties.centerY),
+  polygon: (properties) => ({...boxAppering(properties.centerX, properties.centerY), ...pointAppering(properties.centerX, properties.centerY)})
 };
 
 /**

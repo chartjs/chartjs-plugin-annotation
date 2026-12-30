@@ -85,7 +85,8 @@ export interface CoreLabelOptions {
    * Overrides the opacity of the image.
    */
   opacity?: Scriptable<number | undefined, PartialEventContext>,
-  z?: Scriptable<number, PartialEventContext>
+  z?: Scriptable<number, PartialEventContext>,
+  clip?: Scriptable<boolean | undefined, PartialEventContext>
 }
 
 export interface ContainedLabelOptions extends CoreLabelOptions {

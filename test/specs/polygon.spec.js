@@ -1,6 +1,80 @@
 describe('Polygon annotation', function() {
   describe('auto', jasmine.fixtures('polygon'));
 
+  it('should draw a point at every vertex', function() {
+    const chart = window.scatterChart(10, 10, {
+      polygon: {
+        type: 'polygon',
+        xValue: 5,
+        yValue: 5,
+        sides: 5,
+        radius: 50,
+        borderWidth: 0,
+        backgroundColor: 'transparent',
+        point: {
+          radius: 8,
+          borderWidth: 0,
+          backgroundColor: 'rgb(255, 0, 0)'
+        }
+      }
+    });
+    const [polygon] = window.getAnnotationElements(chart);
+
+    expect(polygon.elements.length).toBe(5);
+    for (const {x, y} of polygon.elements) {
+      expect(Array.from(chart.ctx.getImageData(x, y, 1, 1).data)).toEqual([255, 0, 0, 255]);
+    }
+  });
+
+  it('should start the initial animation of the points from the center', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              polygon: {
+                type: 'polygon',
+                xValue: 5,
+                yValue: 5,
+                radius: 50,
+                init: true,
+                point: {
+                  radius: 8
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+    const [polygon] = window.getAnnotationElements(chart);
+    const center = polygon.getCenterPoint(true);
+
+    expect(polygon.elements.length).toBe(3);
+    for (const point of polygon.elements) {
+      expect(point.radius).toBe(0);
+      expect(point.centerX).toBe(center.x);
+      expect(point.centerY).toBe(center.y);
+      expect(point.getProps(['radius'], true).radius).toBe(8);
+    }
+  });
+
   describe('inRange', function() {
     const annotation1 = {
       type: 'polygon',

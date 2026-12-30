@@ -65,6 +65,7 @@ DoughnutLabelAnnotation.defaults = {
   borderJoinStyle: 'miter',
   borderShadowColor: 'transparent',
   borderWidth: 0,
+  clip: undefined,
   color: 'black',
   content: null,
   display: true,

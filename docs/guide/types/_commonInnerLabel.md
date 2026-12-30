@@ -6,6 +6,7 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 
 | Name | Type | Default | Notes
 | ---- | ---- | :----: | ----
+| `clip` | `boolean` | `undefined` | Whether or not the label is clipped to the chart area. If `undefined`, the annotation `clip` is used.
 | [`color`](#fonts-and-colors) | [`Color`\|`Color[]`](../options#color) | `'black'` | Text color.
 | `content` | `string`\|`string[]`\|[`Image`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image)\|[`HTMLCanvasElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) | `null` | The content to show in the label.
 | `display` | `boolean` | `false` | Whether or not the label is shown.
