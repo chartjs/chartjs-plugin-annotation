@@ -38,6 +38,11 @@ Guidelines:
 - Spaces for indentation, not tabs please
 - If adding new functionality, please also update the relevant `.md` file in [`/docs`](https://github.com/chartjs/chartjs-plugin-annotation/tree/master/docs)
 - Please make your commits in logical sections with clear commit messages
+- Give the pull request a [Conventional Commits](https://www.conventionalcommits.org/) title, such as `fix: draw the label inside the box`. Pull requests are squash merged and the title decides the version of the next release; see [the maintaining guide](MAINTAINING.md)
+
+## Releases
+
+See [the maintaining guide](MAINTAINING.md).
 
 ## License
 
