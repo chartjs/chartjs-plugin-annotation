@@ -184,9 +184,29 @@ export function resolveBoxAndLabelProperties(chart, options) {
     type: 'label',
     optionScope: 'label',
     properties: resolveLabelElementProperties(chart, properties, options),
-    initProperties: properties.initProperties
+    initProperties: labelInitProperties(properties, options)
   }];
   return properties;
+}
+
+// The ellipse has no box of its own, so its initial values have no x or y.
+// The label still needs a box, or it keeps its final corner and only the
+// size grows. Start that box at the center, and leave the ellipse alone:
+// a scriptable option that reads element.x gets an empty shape otherwise.
+function labelInitProperties(properties, options) {
+  if (!options.init || options.type !== 'ellipse') {
+    return properties.initProperties;
+  }
+  const {centerX, centerY} = properties;
+  return {
+    ...properties.initProperties,
+    x: centerX,
+    y: centerY,
+    x2: centerX,
+    y2: centerY,
+    width: 0,
+    height: 0
+  };
 }
 
 function getChartCircle(chart, options) {
