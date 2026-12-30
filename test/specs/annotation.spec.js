@@ -51,6 +51,57 @@ describe('Annotation plugin', function() {
     expect(elements.map(element => element.label.options.clip)).toEqual([false, false, true]);
   });
 
+  describe('clip option', function() {
+    const createChart = (options, clip) => acquireChart({
+      type: 'scatter',
+      options: {
+        animation: false,
+        ...options,
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          legend: false,
+          annotation: {
+            ...clip,
+            annotations: {
+              box: {
+                type: 'box'
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const isClipped = (chart) => {
+      const [box] = window.getAnnotationElements(chart);
+      const clipSpy = spyOn(chart.ctx, 'clip').and.callThrough();
+      const drawSpy = spyOn(box, 'draw');
+      chart.draw();
+      expect(drawSpy).toHaveBeenCalledTimes(1);
+      return clipSpy.calls.any();
+    };
+
+    for (const clip of [undefined, 0, false, 5, {left: 0, top: false, right: 5, bottom: 0}]) {
+      it(`should not use the chart clip option ${JSON.stringify(clip)}`, function() {
+        expect(isClipped(createChart({clip}))).toBeTrue();
+        expect(isClipped(createChart({clip}, {clip: undefined}))).toBeTrue();
+        expect(isClipped(createChart({clip}, {clip: true}))).toBeTrue();
+        expect(isClipped(createChart({clip}, {clip: false}))).toBeFalse();
+      });
+    }
+  });
+
   it('should emit console warning when unknown scale id is used', function() {
     const origWarn = console.warn;
     console.warn = jasmine.createSpy('warn');
