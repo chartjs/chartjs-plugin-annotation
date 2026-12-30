@@ -32,6 +32,18 @@ const chart = new Chart('id', {
         annotations: [{
           type: 'line',
           drawTime: 1,
+          scaleID: () => undefined,
+          value: () => undefined,
+          endValue: () => undefined,
+          controlPoint: {
+            x: () => undefined
+          },
+          arrowHeads: {
+            backgroundColor: () => undefined,
+            start: {
+              backgroundColor: () => undefined
+            }
+          },
           label: {
             content: ['test', 'multiple'],
             font: {
@@ -39,7 +51,22 @@ const chart = new Chart('id', {
             }
           }
         }, {
+          type: 'label',
+          content: 'test',
+          xValue: () => undefined,
+          yValue: () => undefined,
+          width: () => undefined,
+          height: () => undefined,
+          opacity: () => undefined,
+          textStrokeColor: () => undefined
+        }, {
           type: 'box',
+          xMin: () => undefined,
+          xMax: () => undefined,
+          xScaleID: () => undefined,
+          yMin: () => undefined,
+          yMax: () => undefined,
+          yScaleID: () => undefined,
           backgroundColor: 'red',
           borderColor: (ctx, options) => options.type === 'box' ? 'red' : 'green',
         }
