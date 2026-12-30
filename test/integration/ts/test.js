@@ -24,5 +24,5 @@ function moduleOptions(version) {
 }
 
 function tscPath(version) {
-  return path.join(__dirname, 'node_modules', version, 'bin/tsc');
+  return path.join(__dirname, 'node_modules', version, 'lib/tsc.js');
 }
