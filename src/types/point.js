@@ -28,7 +28,7 @@ export default class PointAnnotation extends Element {
     setShadowStyle(ctx, options);
     const stroke = setBorderStyle(ctx, options);
     drawPoint(ctx, this, this.centerX, this.centerY);
-    if (stroke && !isImageOrCanvas(options.pointStyle)) {
+    if (stroke && this.radius > 0 && !isImageOrCanvas(options.pointStyle)) {
       ctx.shadowColor = options.borderShadowColor;
       ctx.stroke();
     }
@@ -52,6 +52,7 @@ PointAnnotation.defaults = {
   borderDashOffset: 0,
   borderShadowColor: 'transparent',
   borderWidth: 1,
+  clip: undefined,
   display: true,
   hitTolerance: 0,
   init: undefined,
