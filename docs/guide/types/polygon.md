@@ -117,6 +117,8 @@ The 4 coordinates, xMin, xMax, yMin, yMax are optional. If not specified, the bo
 
 Polygon consists of points. These points are actually [Point Annotations](point) and all of the [styling options](point.md#styling) can be configured. General options affecting the location of the point are ignored.
 
+If the `clip` option of the points is `undefined`, the [`common.clip`](../configuration.md#common) option is used, then the `clip` option of the polygon and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
+
 Namespace: `options.annotations[annotationID].point`, it defines options for the callout on the annotation label.
 
 ```js chart-editor
