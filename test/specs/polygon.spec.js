@@ -1,6 +1,31 @@
 describe('Polygon annotation', function() {
   describe('auto', jasmine.fixtures('polygon'));
 
+  it('should draw a point at every vertex', function() {
+    const chart = window.scatterChart(10, 10, {
+      polygon: {
+        type: 'polygon',
+        xValue: 5,
+        yValue: 5,
+        sides: 5,
+        radius: 50,
+        borderWidth: 0,
+        backgroundColor: 'transparent',
+        point: {
+          radius: 8,
+          borderWidth: 0,
+          backgroundColor: 'rgb(255, 0, 0)'
+        }
+      }
+    });
+    const [polygon] = window.getAnnotationElements(chart);
+
+    expect(polygon.elements.length).toBe(5);
+    for (const {x, y} of polygon.elements) {
+      expect(Array.from(chart.ctx.getImageData(x, y, 1, 1).data)).toEqual([255, 0, 0, 255]);
+    }
+  });
+
   describe('inRange', function() {
     const annotation1 = {
       type: 'polygon',

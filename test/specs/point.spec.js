@@ -1,6 +1,28 @@
 describe('Point annotation', function() {
   describe('auto', jasmine.fixtures('point'));
 
+  it('should not stroke while its animated radius is 0', function() {
+    const chart = window.scatterChart(10, 10, {
+      point: {
+        type: 'point',
+        xValue: 5,
+        yValue: 5,
+        radius: 10,
+        borderWidth: 1
+      }
+    });
+    const [point] = window.getAnnotationElements(chart);
+    const stroke = spyOn(chart.ctx, 'stroke');
+
+    point.draw(chart.ctx);
+    expect(stroke).toHaveBeenCalledTimes(1);
+
+    stroke.calls.reset();
+    point.radius = 0;
+    point.draw(chart.ctx);
+    expect(stroke).not.toHaveBeenCalled();
+  });
+
   describe('inRange', function() {
     const annotation1 = {
       type: 'point',
