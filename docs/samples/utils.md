@@ -8,6 +8,6 @@ Because of this please don't rely on this file in production environments.
 
 ## Functions
 
-<<< @/docs/scripts/utils.js
+<<< @/scripts/utils.js
 
 [File on github](https://github.com/chartjs/chartjs-plugin-annotation/blob/master/docs/scripts/utils.js)

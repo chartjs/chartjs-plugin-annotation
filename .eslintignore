@@ -1,1 +1,4 @@
 **/*{.,-}min.js
+docs/api/**/*
+!docs/.vitepress
+docs/.vitepress/cache/**/*

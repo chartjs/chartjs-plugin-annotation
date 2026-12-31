@@ -5,7 +5,7 @@
 /dist
 /gh-pages
 /pack
-/docs/.docusaurus
+/docs/.vitepress/cache
 # generated typedocs
 docs/api
 

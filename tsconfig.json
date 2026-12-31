@@ -11,14 +11,6 @@
       "strictFunctionTypes": true,
       "lib": ["es2018", "DOM"]
     },
-    "typedocOptions": {
-      "name": "Chart.js annotation",
-      "entryPoints": ["types/index.d.ts"],
-      "readme": "none",
-      "excludeExternals": true,
-      "includeVersion": true,
-      "out": "./dist/docs/typedoc"
-    },
     "include": [
       "./types"
     ],
