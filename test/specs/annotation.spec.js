@@ -100,6 +100,15 @@ describe('Annotation plugin', function() {
         expect(isClipped(createChart({clip}, {clip: false}))).toBeFalse();
       });
     }
+
+    it('should use the clip option of the global defaults', function() {
+      Chart.defaults.plugins.annotation.clip = false;
+      try {
+        expect(isClipped(createChart({}))).toBeFalse();
+      } finally {
+        Chart.defaults.plugins.annotation.clip = true;
+      }
+    });
   });
 
   it('should emit console warning when unknown scale id is used', function() {
