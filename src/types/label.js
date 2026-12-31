@@ -1,6 +1,6 @@
 import {Element} from 'chart.js';
-import {drawBox, drawCallout, drawLabel, measureLabelSize, getChartPoint, isBoundToPoint, resolveBoxProperties, translate, getElementCenterPoint, inLabelRange, measureLabelRectangle, initAnimationProperties} from '../helpers';
-import {toPadding, defined} from 'chart.js/helpers';
+import {drawBox, drawCallout, drawLabel, measureLabelSize, getChartPoint, isBoundToPoint, resolveBoxProperties, translate, getElementCenterPoint, inLabelRange, measureLabelRectangle, initAnimationProperties, getRelativePosition, toPosition, rotated} from '../helpers';
+import {toPadding, toRadians, defined} from 'chart.js/helpers';
 
 export default class LabelAnnotation extends Element {
 
@@ -41,7 +41,7 @@ export default class LabelAnnotation extends Element {
     }
     const padding = toPadding(options.padding);
     const labelSize = measureLabelSize(chart.ctx, options);
-    const boxSize = measureLabelRectangle(point, labelSize, options, padding);
+    const boxSize = applyRotationOrigin(measureLabelRectangle(point, labelSize, options, padding), options);
     return {
       initProperties: initAnimationProperties(chart, boxSize, options),
       pointX: point.x,
@@ -96,6 +96,7 @@ LabelAnnotation.defaults = {
   padding: 6,
   position: 'center',
   rotation: 0,
+  rotationOrigin: 'center',
   shadowBlur: 0,
   shadowOffsetX: 0,
   shadowOffsetY: 0,
@@ -119,6 +120,24 @@ LabelAnnotation.defaults = {
 LabelAnnotation.defaultRoutes = {
   borderColor: 'color'
 };
+
+function applyRotationOrigin({x, y, width, height, centerX, centerY}, {rotation, rotationOrigin}) {
+  const origin = toPosition(rotationOrigin);
+  const originPoint = {x: x + getRelativePosition(width, origin.x), y: y + getRelativePosition(height, origin.y)};
+  const center = rotated({x: centerX, y: centerY}, originPoint, toRadians(rotation || 0));
+  const boxX = x + (center.x - centerX);
+  const boxY = y + (center.y - centerY);
+  return {
+    x: boxX,
+    y: boxY,
+    x2: boxX + width,
+    y2: boxY + height,
+    width,
+    height,
+    centerX: center.x,
+    centerY: center.y
+  };
+}
 
 function getLabelSize({x, y, width, height, options}) {
   const hBorderWidth = options.borderWidth / 2;

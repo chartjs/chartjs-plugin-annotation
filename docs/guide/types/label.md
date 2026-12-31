@@ -68,6 +68,7 @@ The following options are available for label annotations.
 | [`padding`](#general) | [`Padding`](../options.md#padding) | Yes | `6`
 | [`position`](#position) | `string`\|`{x: string, y: string}` | Yes | `'center'`
 | [`rotation`](#general) | `number`| Yes | `0`
+| [`rotationOrigin`](#rotation-origin) | `string`\|`{x: string, y: string}` | Yes | `'center'`
 | [`textAlign`](#general) | `string` | Yes | `'center'`
 | [`textStrokeColor`](#styling) | [`Color`](../options.md#color) | Yes | `undefined`
 | [`textStrokeWidth`](#styling) | `number` | Yes | `0`
@@ -133,6 +134,10 @@ The 4 coordinates, xMin, xMax, yMin, yMax are optional. If not specified, the bo
 | `textStrokeColor` | The color of the stroke around the text.
 | `textStrokeWidth` | Stroke width around the text.
 
+#### borderRadius
+
+If this value is a number, it is applied to all corners of the rectangle (topLeft, topRight, bottomLeft, bottomRight). If this value is an object, the `topLeft` property defines the top-left corners border radius. Similarly, the `topRight`, `bottomLeft`, and `bottomRight` properties can also be specified. Omitted corners have radius of 0.
+
 ### Position
 
 A position can be set in 2 different values types:
@@ -144,9 +149,17 @@ If this value is a string (possible options are `'start'`, `'center'`, `'end'` o
 
 If this value is an object, the `x` property defines the horizontal alignment in the label, with respect to the selected point. Similarly, the `y` property defines the vertical alignment in the label, with respect to the selected point. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
 
-#### borderRadius
+### Rotation origin
 
-If this value is a number, it is applied to all corners of the rectangle (topLeft, topRight, bottomLeft, bottomRight). If this value is an object, the `topLeft` property defines the top-left corners border radius. Similarly, the `topRight`, `bottomLeft`, and `bottomRight` properties can also be specified. Omitted corners have radius of 0.
+The rotation origin is the point of the label which stays fixed when the label is rotated. It can be set in the same formats of [`position`](#position).
+
+If this value is a string (possible options are `'start'`, `'center'`, `'end'` or a string in percentage format), it is applied to both the horizontal and vertical coordinates of the origin.
+
+If this value is an object, the `x` property defines the horizontal coordinate of the origin in the label and the `y` property defines the vertical one. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
+
+To keep the same point of the label on the selected point when it is rotated, use the same value for `position` and `rotationOrigin`. For example, `{x: 'start'}` keeps the middle of the left side there.
+
+If `rotation` changes in an animated update, the origin is fixed in the final position, but not during the animation.
 
 ## Callout
 
