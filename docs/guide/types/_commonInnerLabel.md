@@ -21,6 +21,7 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 | `textAlign` | `string` | `'start'` | Text alignment of label content when there's more than one line. Possible options are: `'left'`, `'start'`, `'center'`, `'end'`, `'right'`.
 | `textStrokeColor` | [`Color`](../options.md#color) | `undefined` | The color of the stroke around the text.
 | `textStrokeWidth` | `number` | `0` | Stroke width around the text.
+| `textWrap` | `boolean` | `false` | If `true`, the text is split into multiple lines to fit the width of the box, and new line characters start a new line. The text is split only at spaces, so a long word, or a text without spaces, can go over the edges of the box. The rotation of the label and the height of the box are not taken into account. It is applicable only to `'box'` annotations.
 | `width` | `number`\|`string` | `undefined` | Overrides the width of the image or canvas element. Could be set in pixel by a number, or in percentage of current width of image or canvas element by a string. If undefined, uses the width of the image or canvas element. It is used only when the content is an image or canvas element.
 | `xAdjust` | `number` | `0` | Adjustment along x-axis (left-right) of label relative to computed position. Negative values move the label left, positive right.
 | `yAdjust` | `number` | `0` | Adjustment along y-axis (top-bottom) of label relative to computed position. Negative values move the label up, positive down.
@@ -39,4 +40,4 @@ If this value is an object, the `x` property defines the horizontal alignment in
 
 ### Fonts and colors
 
-When the label to draw has multiple lines, you can use different font and color for each line of the label. This is enabled configuring an array of fonts or colors for those options. When the lines are more than the configured fonts of colors, the last configuration of those options is used for all remaining lines.
+When the label to draw has multiple lines, you can use different font and color for each line of the label. This is enabled configuring an array of fonts or colors for those options. When the lines are more than the configured fonts of colors, the last configuration of those options is used for all remaining lines. If `textWrap` is `true`, the fonts and colors are applied to the items of `content`, not to the lines after the split.

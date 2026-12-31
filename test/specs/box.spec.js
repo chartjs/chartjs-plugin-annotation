@@ -210,4 +210,143 @@ describe('Box annotation', function() {
       }
     });
   });
+
+  describe('label', function() {
+    const font = {size: 20};
+
+    const createLabels = function(labels, {width = 200, borderWidth = 0} = {}) {
+      const annotations = labels.map((label, index) => ({
+        type: 'box',
+        yMin: index,
+        yMax: index + 1,
+        borderWidth,
+        label: {
+          display: true,
+          font,
+          padding: 0,
+          ...label
+        }
+      }));
+      const chart = window.acquireChart({
+        type: 'scatter',
+        options: {
+          animation: false,
+          scales: {
+            x: {display: false, min: 0, max: 10},
+            y: {display: false, min: 0, max: 10}
+          },
+          plugins: {
+            legend: false,
+            annotation: {annotations}
+          }
+        }
+      }, {canvas: {width, height: 400}});
+      return window.getAnnotationElements(chart).map(element => element.label);
+    };
+
+    const measure = function(text) {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = window.Chart.helpers.toFont({...font, weight: 'bold'}).string;
+      return Math.ceil(ctx.measureText(text).width);
+    };
+
+    const getDrawnLines = function(label) {
+      const lines = [];
+      const ctx = document.createElement('canvas').getContext('2d');
+      spyOn(ctx, 'fillText').and.callFake(text => lines.push({text, color: ctx.fillStyle}));
+      label.draw(ctx);
+      return lines;
+    };
+
+    const getDrawnTexts = (label) => getDrawnLines(label).map(({text}) => text);
+
+    const getDrawnColors = (label) => getDrawnLines(label).map(({color}) => color);
+
+    const wrap = (content, options, chartOptions) => getDrawnTexts(createLabels([{content, textWrap: true, ...options}], chartOptions)[0]);
+
+    it('should not wrap when the text fits', function() {
+      expect(wrap('one two three', {}, {width: measure('one two three')})).toEqual(['one two three']);
+    });
+
+    it('should fill the available width before wrapping', function() {
+      expect(wrap('one two three four', {}, {width: measure('one two three')})).toEqual(['one two three', 'four']);
+    });
+
+    it('should not add empty lines', function() {
+      const width = measure('one two');
+      expect(wrap('Supercalifragilistic one', {}, {width})).toEqual(['Supercalifragilistic', 'one']);
+      expect(wrap('one two ', {}, {width})).toEqual(['one two']);
+      expect(wrap('one Supercalifragilistic ', {}, {width})).toEqual(['one', 'Supercalifragilistic']);
+    });
+
+    it('should not wrap on non-breaking spaces', function() {
+      expect(wrap('one 10\u00a0000', {}, {width: measure('one 10')})).toEqual(['one', '10\u00a0000']);
+    });
+
+    it('should wrap the current content and font when it is drawn again', function() {
+      const [label] = createLabels([{content: 'one two three', textWrap: true}], {width: measure('one two three')});
+      expect(getDrawnTexts(label)).toEqual(['one two three']);
+      label.options.font = {size: 24};
+      expect(getDrawnTexts(label)).toEqual(['one two', 'three']);
+      label.options.content = 'changed';
+      expect(getDrawnTexts(label)).toEqual(['changed']);
+    });
+
+    it('should wrap on new lines', function() {
+      expect(wrap('one\ntwo\r\n\nthree')).toEqual(['one', 'two', '', 'three']);
+      expect(wrap(['one\ntwo', 3])).toEqual(['one', 'two', '3']);
+    });
+
+    it('should take padding, stroke and border into account', function() {
+      const width = measure('one two three');
+      for (const [options, borderWidth] of [[{padding: 1}, 0], [{textStrokeWidth: 2}, 0], [{}, 2]]) {
+        expect(wrap('one two three', options, {width, borderWidth})).toEqual(['one two', 'three']);
+        expect(wrap('one two three', options, {width: width + 2, borderWidth})).toEqual(['one two three']);
+      }
+    });
+
+    it('should add the stroke to the size of a wrapped label', function() {
+      const labels = createLabels([0, 4].map(textStrokeWidth => ({content: 'one two', textWrap: true, textStrokeWidth})), {width: measure('one')});
+      expect(labels.map(getDrawnTexts)).toEqual([['one', 'two'], ['one', 'two']]);
+      expect(labels[1].width).toBeCloseTo(labels[0].width + 4);
+      expect(labels[1].height).toBeCloseTo(labels[0].height + 4);
+    });
+
+    it('should keep the size of canvas content', function() {
+      const content = document.createElement('canvas');
+      content.width = 50;
+      content.height = 40;
+      const [label] = createLabels([{content, textWrap: true}]);
+      expect(label.width).toBe(50);
+      expect(label.height).toBe(40);
+    });
+
+    it('should not share colors between labels with the same content', function() {
+      const labels = createLabels([
+        {content: 'Title', textWrap: true, color: '#ff0000'},
+        {content: 'Title', textWrap: true, color: '#00ff00'},
+        {content: 'Title', color: '#0000ff'}
+      ]);
+      expect(labels.map(getDrawnColors)).toEqual([['#ff0000'], ['#00ff00'], ['#0000ff']]);
+    });
+
+    it('should apply the colors of the original lines to the wrapped ones', function() {
+      const [label] = createLabels([{content: ['one two', 'three'], textWrap: true, color: ['#ff0000', '#00ff00']}], {width: measure('one')});
+      expect(getDrawnTexts(label)).toEqual(['one', 'two', 'three']);
+      expect(getDrawnColors(label)).toEqual(['#ff0000', '#ff0000', '#00ff00']);
+    });
+
+    it('should not share the size between labels with different lines, line height or stroke', function() {
+      const [multiple, single, high, stroke] = createLabels([
+        {content: ['a', 'b'], font: {size: 20, lineHeight: 1}},
+        {content: 'a,b', font: {size: 20, lineHeight: 1}},
+        {content: 'a,b', font: {size: 20, lineHeight: 2}},
+        {content: 'a,b', font: {size: 20, lineHeight: 1}, textStrokeWidth: 4}
+      ]);
+      expect(multiple.height).toBe(40);
+      expect(single.height).toBe(20);
+      expect(high.height).toBe(40);
+      expect(stroke.height).toBe(24);
+    });
+  });
 });

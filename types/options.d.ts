@@ -1,6 +1,6 @@
 import { Chart, Color, PointStyle, BorderRadius, CoreInteractionOptions } from 'chart.js';
 import { AnnotationEvents, PartialEventContext, EventContext } from './events';
-import { LabelOptions, BoxLabelOptions, LabelTypeOptions, LabelPosition, LabelPositionObject, DoughnutLabelOptions } from './label';
+import { LabelOptions, BoxLabelOptions, EllipseLabelOptions, LabelTypeOptions, LabelPosition, LabelPositionObject, DoughnutLabelOptions } from './label';
 import { AnnotationBoxModel, AnnotationElement } from './element';
 
 export type DrawTime = 'afterDraw' | 'afterDatasetsDraw' | 'beforeDraw' | 'beforeDatasetsDraw' | number;
@@ -135,7 +135,7 @@ export interface BoxAnnotationOptions extends CoreAnnotationOptions {
 
 export interface EllipseAnnotationOptions extends CoreAnnotationOptions {
   backgroundColor?: Scriptable<Color, PartialEventContext>,
-  label?: BoxLabelOptions,
+  label?: EllipseLabelOptions,
   rotation?: Scriptable<number, PartialEventContext>
 }
 

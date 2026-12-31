@@ -144,10 +144,13 @@ export interface BoxLabelOptions extends CoreLabelOptions {
    * @default true
    */
   display?: Scriptable<boolean, PartialEventContext>,
+  textWrap?: Scriptable<boolean, PartialEventContext>,
   hitTolerance?: Scriptable<number, PartialEventContext>,
   rotation?: Scriptable<number, PartialEventContext>,
   z?: Scriptable<number, PartialEventContext>
 }
+
+export type EllipseLabelOptions = Omit<BoxLabelOptions, 'textWrap'>;
 
 export interface LabelTypeOptions extends ContainedLabelOptions {
   position?: Scriptable<LabelPosition | LabelPositionObject, PartialEventContext>,

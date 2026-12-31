@@ -6,6 +6,7 @@ const limitedLineScale = {
   xScaleID: {min: 'xMin', max: 'xMax', start: 'left', end: 'right', startProp: 'x', endProp: 'x2'},
   yScaleID: {min: 'yMin', max: 'yMax', start: 'bottom', end: 'top', startProp: 'y', endProp: 'y2'}
 };
+const getWrapWidth = ({type, borderWidth, label}, width) => type === 'box' && label.textWrap ? width - borderWidth : undefined;
 
 /**
  * @typedef { import("chart.js").Chart } Chart
@@ -270,7 +271,8 @@ function resolveLabelElementProperties(chart, properties, options) {
   label.callout.display = false;
   const position = toPosition(label.position);
   const padding = toPadding(label.padding);
-  const labelSize = measureLabelSize(chart.ctx, label);
+  const _wrapWidth = getWrapWidth(options, properties.width);
+  const labelSize = measureLabelSize(chart.ctx, label, _wrapWidth);
   const x = calculateX({properties, options}, labelSize, position, padding);
   const y = calculateY({properties, options}, labelSize, position, padding);
   const width = labelSize.width + padding.width;
@@ -284,7 +286,8 @@ function resolveLabelElementProperties(chart, properties, options) {
     height,
     centerX: x + width / 2,
     centerY: y + height / 2,
-    rotation: label.rotation
+    rotation: label.rotation,
+    _wrapWidth
   };
 
 }

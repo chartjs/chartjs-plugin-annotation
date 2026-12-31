@@ -139,10 +139,11 @@ function applyRotationOrigin({x, y, width, height, centerX, centerY}, {rotation,
   };
 }
 
-function getLabelSize({x, y, width, height, options}) {
+function getLabelSize({x, y, width, height, _wrapWidth, options}) {
   const hBorderWidth = options.borderWidth / 2;
   const padding = toPadding(options.padding);
   return {
+    _wrapWidth,
     x: x + padding.left + hBorderWidth,
     y: y + padding.top + hBorderWidth,
     width: width - padding.left - padding.right - options.borderWidth,

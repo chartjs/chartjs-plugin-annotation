@@ -1,13 +1,11 @@
-import {addRoundedRectPath, isArray, isNumber, toTRBLCorners, toRadians, PI, TAU, HALF_PI, QUARTER_PI, TWO_THIRDS_PI, RAD_PER_DEG} from 'chart.js/helpers';
+import {addRoundedRectPath, isArray, isNumber, toPadding, toTRBLCorners, toRadians, PI, TAU, HALF_PI, QUARTER_PI, TWO_THIRDS_PI, RAD_PER_DEG} from 'chart.js/helpers';
 import {clampAll, clamp} from './helpers.core';
 import {calculateTextAlignment, getSize, toFonts} from './helpers.options';
 
 const widthCache = new Map();
 const notRadius = (radius) => isNaN(radius) || radius <= 0;
-const fontsKey = (fonts) => fonts.reduce(function(prev, item) {
-  prev += item.string;
-  return prev;
-}, '');
+const toArray = (value) => isArray(value) ? value : [value];
+const pick = (items, index) => items[Math.min(index, items.length - 1)];
 
 /**
  * @typedef { import('chart.js').Point } Point
@@ -73,9 +71,10 @@ export function setShadowStyle(ctx, options) {
 /**
  * @param {CanvasRenderingContext2D} ctx
  * @param {CoreLabelOptions} options
+ * @param {number} [wrapWidth]
  * @returns {{width: number, height: number}}
  */
-export function measureLabelSize(ctx, options) {
+export function measureLabelSize(ctx, options, wrapWidth) {
   const content = options.content;
   if (isImageOrCanvas(content)) {
     const size = {
@@ -84,14 +83,8 @@ export function measureLabelSize(ctx, options) {
     };
     return size;
   }
-  const fonts = toFonts(options);
-  const strokeWidth = options.textStrokeWidth;
-  const lines = isArray(content) ? content : [content];
-  const mapKey = lines.join() + fontsKey(fonts) + strokeWidth + (ctx._measureText ? '-spriting' : '');
-  if (!widthCache.has(mapKey)) {
-    widthCache.set(mapKey, calculateLabelSize(ctx, lines, fonts, strokeWidth));
-  }
-  return widthCache.get(mapKey);
+  const {labels, fonts} = getLabelLines(ctx, options, wrapWidth);
+  return measureTextSize(ctx, labels, fonts, options.textStrokeWidth);
 }
 
 /**
@@ -124,7 +117,7 @@ export function drawBox(ctx, rect, options) {
 
 /**
  * @param {CanvasRenderingContext2D} ctx
- * @param {{x: number, y: number, width: number, height: number}} rect
+ * @param {{x: number, y: number, width: number, height: number, _wrapWidth: number|undefined}} rect
  * @param {CoreLabelOptions} options
  * @param {number} fitRatio
  */
@@ -137,10 +130,7 @@ export function drawLabel(ctx, rect, options, fitRatio) {
     ctx.restore();
     return;
   }
-  const labels = isArray(content) ? content : [content];
-  const fonts = toFonts(options, fitRatio);
-  const optColor = options.color;
-  const colors = isArray(optColor) ? optColor : [optColor];
+  const {labels, fonts, colors} = getLabelLines(ctx, options, rect._wrapWidth, fitRatio);
   const x = calculateTextAlignment(rect, options);
   const y = rect.y + options.textStrokeWidth / 2;
   ctx.save();
@@ -290,7 +280,7 @@ function calculateLabelSize(ctx, lines, fonts, strokeWidth) {
   let width = 0;
   let height = strokeWidth;
   for (let i = 0; i < count; i++) {
-    const font = fonts[Math.min(i, fonts.length - 1)];
+    const font = pick(fonts, i);
     ctx.font = font.string;
     const text = lines[i];
     width = Math.max(width, ctx.measureText(text).width + strokeWidth);
@@ -304,7 +294,7 @@ function applyLabelDecoration(ctx, {x, y}, labels, fonts) {
   ctx.beginPath();
   let lhs = 0;
   labels.forEach(function(l, i) {
-    const f = fonts[Math.min(i, fonts.length - 1)];
+    const f = pick(fonts, i);
     const lh = f.lineHeight;
     ctx.font = f.string;
     ctx.strokeText(l, x, y + lh / 2 + lhs);
@@ -316,8 +306,8 @@ function applyLabelDecoration(ctx, {x, y}, labels, fonts) {
 function applyLabelContent(ctx, {x, y}, labels, {fonts, colors}) {
   let lhs = 0;
   labels.forEach(function(l, i) {
-    const c = colors[Math.min(i, colors.length - 1)];
-    const f = fonts[Math.min(i, fonts.length - 1)];
+    const c = pick(colors, i);
+    const f = pick(fonts, i);
     const lh = f.lineHeight;
     ctx.beginPath();
     ctx.font = f.string;
@@ -331,4 +321,61 @@ function applyLabelContent(ctx, {x, y}, labels, {fonts, colors}) {
 function getOpacity(value, elementValue) {
   const opacity = isNumber(value) ? value : elementValue;
   return isNumber(opacity) ? clamp(opacity, 0, 1) : 1;
+}
+
+function getLabelLines(ctx, options, wrapWidth, fitRatio) {
+  const content = toArray(options.content);
+  const fonts = toFonts(options, fitRatio);
+  const colors = toArray(options.color);
+  if (!isNumber(wrapWidth)) {
+    return {labels: content, fonts, colors};
+  }
+  const maxWidth = wrapWidth - toPadding(options.padding).width - options.textStrokeWidth;
+  const lines = wrapLines(ctx, content, fonts, maxWidth);
+  return {
+    labels: lines.map(({text}) => text),
+    fonts: lines.map(({index}) => pick(fonts, index)),
+    colors: lines.map(({index}) => pick(colors, index))
+  };
+}
+
+function wrapLines(ctx, content, fonts, maxWidth) {
+  const lines = [];
+  ctx.save();
+  content.forEach(function(line, index) {
+    ctx.font = pick(fonts, index).string;
+    for (const text of `${line}`.split(/\r?\n/)) {
+      lines.push(...splitText(ctx, text, maxWidth).map(wrappedText => ({text: wrappedText, index})));
+    }
+  });
+  ctx.restore();
+  return lines;
+}
+
+function measureTextSize(ctx, lines, fonts, strokeWidth) {
+  const fontKeys = fonts.map(font => [font.string, font.lineHeight]);
+  const mapKey = JSON.stringify([lines, fontKeys, strokeWidth, !!ctx._measureText]);
+  if (!widthCache.has(mapKey)) {
+    widthCache.set(mapKey, calculateLabelSize(ctx, lines, fonts, strokeWidth));
+  }
+  return widthCache.get(mapKey);
+}
+
+function splitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) {
+    return [text];
+  }
+  const result = [];
+  let current = '';
+  for (const word of text.split(' ')) {
+    const next = current ? `${current} ${word}` : word;
+    if (current && word && ctx.measureText(next).width > maxWidth) {
+      result.push(current.trimEnd());
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  result.push(current.trimEnd());
+  return result;
 }
