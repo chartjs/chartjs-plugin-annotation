@@ -69,10 +69,9 @@ export function updateElements(chart, state, options, mode) {
       // make them readily available to any scriptable options. If we do not do this,
       // the properties returned by `resolveElementProperties` are available only
       // after options resolution.
-      Object.assign(element, properties);
+      Object.assign(element, properties, properties.initProperties);
     }
 
-    Object.assign(element, properties.initProperties);
     properties.options = resolveAnnotationOptions(resolver);
 
     animations.update(element, properties);
