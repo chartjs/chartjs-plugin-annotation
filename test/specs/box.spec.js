@@ -1,6 +1,30 @@
 describe('Box annotation', function() {
   describe('auto', jasmine.fixtures('box'));
 
+  describe('non-positive dimensions', function() {
+    const createBox = (options) => {
+      const chart = window.scatterChart(10, 10, {test: {type: 'box', xMin: 2, xMax: 8, yMin: 2, yMax: 8, ...options}});
+      return {ctx: chart.ctx, element: window.getAnnotationElements(chart)[0]};
+    };
+
+    it('should not throw when the size is negative', function() {
+      for (const size of [{width: -10}, {height: -10}]) {
+        const {ctx, element} = createBox();
+        Object.assign(element, size);
+        expect(() => element.draw(ctx)).not.toThrow();
+      }
+    });
+
+    it('should draw the border when the size is zero', function() {
+      for (const options of [{xMin: 5, xMax: 5}, {yMin: 5, yMax: 5}]) {
+        const {ctx, element} = createBox(options);
+        spyOn(ctx, 'stroke');
+        element.draw(ctx);
+        expect(ctx.stroke).toHaveBeenCalled();
+      }
+    });
+  });
+
   describe('inRange', function() {
     const rotated = window.helpers.rotated;
 
@@ -220,21 +244,25 @@ describe('Box annotation', function() {
       return window.getAnnotationElements(chart).map(element => element.label);
     };
 
-    const wrap = (content, options, chartOptions) => createLabels([{content, textWrap: true, ...options}], chartOptions)[0]._wrapped.lines;
-
     const measure = function(text) {
       const ctx = document.createElement('canvas').getContext('2d');
       ctx.font = window.Chart.helpers.toFont({...font, weight: 'bold'}).string;
       return Math.ceil(ctx.measureText(text).width);
     };
 
-    const getDrawnColors = function(label) {
-      const colors = [];
+    const getDrawnLines = function(label) {
+      const lines = [];
       const ctx = document.createElement('canvas').getContext('2d');
-      spyOn(ctx, 'fillText').and.callFake(() => colors.push(ctx.fillStyle));
+      spyOn(ctx, 'fillText').and.callFake(text => lines.push({text, color: ctx.fillStyle}));
       label.draw(ctx);
-      return colors;
+      return lines;
     };
+
+    const getDrawnTexts = (label) => getDrawnLines(label).map(({text}) => text);
+
+    const getDrawnColors = (label) => getDrawnLines(label).map(({color}) => color);
+
+    const wrap = (content, options, chartOptions) => getDrawnTexts(createLabels([{content, textWrap: true, ...options}], chartOptions)[0]);
 
     it('should not wrap when the text fits', function() {
       expect(wrap('one two three', {}, {width: measure('one two three')})).toEqual(['one two three']);
@@ -251,6 +279,19 @@ describe('Box annotation', function() {
       expect(wrap('one Supercalifragilistic ', {}, {width})).toEqual(['one', 'Supercalifragilistic']);
     });
 
+    it('should not wrap on non-breaking spaces', function() {
+      expect(wrap('one 10\u00a0000', {}, {width: measure('one 10')})).toEqual(['one', '10\u00a0000']);
+    });
+
+    it('should wrap the current content and font when it is drawn again', function() {
+      const [label] = createLabels([{content: 'one two three', textWrap: true}], {width: measure('one two three')});
+      expect(getDrawnTexts(label)).toEqual(['one two three']);
+      label.options.font = {size: 24};
+      expect(getDrawnTexts(label)).toEqual(['one two', 'three']);
+      label.options.content = 'changed';
+      expect(getDrawnTexts(label)).toEqual(['changed']);
+    });
+
     it('should wrap on new lines', function() {
       expect(wrap('one\ntwo\r\n\nthree')).toEqual(['one', 'two', '', 'three']);
       expect(wrap(['one\ntwo', 3])).toEqual(['one', 'two', '3']);
@@ -262,6 +303,13 @@ describe('Box annotation', function() {
         expect(wrap('one two three', options, {width, borderWidth})).toEqual(['one two', 'three']);
         expect(wrap('one two three', options, {width: width + 2, borderWidth})).toEqual(['one two three']);
       }
+    });
+
+    it('should add the stroke to the size of a wrapped label', function() {
+      const labels = createLabels([0, 4].map(textStrokeWidth => ({content: 'one two', textWrap: true, textStrokeWidth})), {width: measure('one')});
+      expect(labels.map(getDrawnTexts)).toEqual([['one', 'two'], ['one', 'two']]);
+      expect(labels[1].width).toBeCloseTo(labels[0].width + 4);
+      expect(labels[1].height).toBeCloseTo(labels[0].height + 4);
     });
 
     it('should keep the size of canvas content', function() {
@@ -284,19 +332,21 @@ describe('Box annotation', function() {
 
     it('should apply the colors of the original lines to the wrapped ones', function() {
       const [label] = createLabels([{content: ['one two', 'three'], textWrap: true, color: ['#ff0000', '#00ff00']}], {width: measure('one')});
-      expect(label._wrapped.lines).toEqual(['one', 'two', 'three']);
+      expect(getDrawnTexts(label)).toEqual(['one', 'two', 'three']);
       expect(getDrawnColors(label)).toEqual(['#ff0000', '#ff0000', '#00ff00']);
     });
 
-    it('should not share the size between labels with different lines or line height', function() {
-      const [multiple, single, high] = createLabels([
+    it('should not share the size between labels with different lines, line height or stroke', function() {
+      const [multiple, single, high, stroke] = createLabels([
         {content: ['a', 'b'], font: {size: 20, lineHeight: 1}},
         {content: 'a,b', font: {size: 20, lineHeight: 1}},
-        {content: 'a,b', font: {size: 20, lineHeight: 2}}
+        {content: 'a,b', font: {size: 20, lineHeight: 2}},
+        {content: 'a,b', font: {size: 20, lineHeight: 1}, textStrokeWidth: 4}
       ]);
       expect(multiple.height).toBe(40);
       expect(single.height).toBe(20);
       expect(high.height).toBe(40);
+      expect(stroke.height).toBe(24);
     });
   });
 });

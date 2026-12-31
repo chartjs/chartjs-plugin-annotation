@@ -73,9 +73,9 @@ The following options are available for label annotations.
 | [`textStrokeWidth`](#styling) | `number` | Yes | `0`
 | [`width`](#general) | `number`\|`string` | Yes | `undefined`
 | [`xAdjust`](#general) | `number` | Yes | `0`
-| [`xValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`xValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 | [`yAdjust`](#general) | `number` | Yes | `0`
-| [`yValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`yValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 
 !!!include(./guide/types/_commonOptions.md)!!!
 
@@ -88,6 +88,7 @@ The 4 coordinates, xMin, xMax, yMin, yMax are optional. If not specified, the bo
 | Name | Description
 | ---- | ----
 | `adjustScaleRange` | Should the scale range be adjusted if this annotation is out of range.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`common.clip`](../configuration.md#common) option is used and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 | `content` | The content to show in the text annotation.
 | `display` | Whether or not this annotation is visible.
 | `drawTime` | See [drawTime](../options.md#draw-time).

@@ -4,6 +4,7 @@
 /custom
 /dist
 /gh-pages
+/pack
 /docs/.docusaurus
 # generated typedocs
 docs/api

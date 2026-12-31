@@ -20,7 +20,7 @@ module.exports = {
             box1: {
               type: 'box',
               xMin: 2,
-              xMax: 5,
+              xMax: 4.5,
               yMin: 1,
               yMax: 6,
               backgroundColor: 'rgba(255, 99, 132, 0.5)',
@@ -34,7 +34,7 @@ module.exports = {
             box2: {
               type: 'box',
               xMin: 2,
-              xMax: 5,
+              xMax: 5.1,
               yMin: 10,
               yMax: 15,
               backgroundColor: 'rgba(255, 99, 132, 0.5)',

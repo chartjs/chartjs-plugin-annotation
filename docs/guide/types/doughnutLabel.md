@@ -62,6 +62,7 @@ The following options are available for label annotations.
 | [`drawTime`](#general) | `string` | Yes | `'afterDatasetsDraw'`
 | [`borderJoinStyle`](#styling) | `string` | Yes | `'miter'`
 | [`borderWidth`](#styling) | `number`| Yes | `0`
+| [`clip`](#general) | `boolean` | Yes | `undefined`
 | [`color`](#styling) | [`Color`\|`Color[]`](../options.md#color) | Yes | `'black'`
 | [`content`](#general) | `string`\|`string[]`\|[`Image`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image)\|[`HTMLCanvasElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) | Yes | `null`
 | [`font`](#styling) | [`Font`\|`Font[]`](../options.md#font) | Yes | `{}`
@@ -91,6 +92,7 @@ The content will be rendered in the center of the chart.
 | ---- | ----
 | `autoFit` | If `true`, the label will be automatically fit inside the chart if its dimension is bigger than the available space.
 | `autoHide` | If `true`, the label will be automatically hidden if the dataset or its data items will be all hidden.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`common.clip`](../configuration.md#common) option is used and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 | `content` | The content to show in the annotation.
 | `display` | Whether or not this annotation is visible.
 | `drawTime` | See [drawTime](../options.md#draw-time).

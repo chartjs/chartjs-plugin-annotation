@@ -1,12 +1,12 @@
 import {isFinite, toPadding} from 'chart.js/helpers';
-import {measureLabelSize, wrapLabel, isImageOrCanvas} from './helpers.canvas';
+import {measureLabelSize} from './helpers.canvas';
 import {isBoundToPoint, getRelativePosition, toPosition, initAnimationProperties} from './helpers.options';
 
 const limitedLineScale = {
   xScaleID: {min: 'xMin', max: 'xMax', start: 'left', end: 'right', startProp: 'x', endProp: 'x2'},
   yScaleID: {min: 'yMin', max: 'yMax', start: 'bottom', end: 'top', startProp: 'y', endProp: 'y2'}
 };
-const isTextToWrap = (options) => options.type === 'box' && options.label.textWrap && !isImageOrCanvas(options.label.content);
+const getWrapWidth = ({type, borderWidth, label}, width) => type === 'box' && label.textWrap ? width - borderWidth : undefined;
 
 /**
  * @typedef { import("chart.js").Chart } Chart
@@ -271,8 +271,8 @@ function resolveLabelElementProperties(chart, properties, options) {
   label.callout.display = false;
   const position = toPosition(label.position);
   const padding = toPadding(label.padding);
-  const _wrapped = isTextToWrap(options) ? wrapLabel(chart.ctx, label, properties.width - options.borderWidth) : undefined;
-  const labelSize = _wrapped ? _wrapped.size : measureLabelSize(chart.ctx, label);
+  const _wrapWidth = getWrapWidth(options, properties.width);
+  const labelSize = measureLabelSize(chart.ctx, label, _wrapWidth);
   const x = calculateX({properties, options}, labelSize, position, padding);
   const y = calculateY({properties, options}, labelSize, position, padding);
   const width = labelSize.width + padding.width;
@@ -287,7 +287,7 @@ function resolveLabelElementProperties(chart, properties, options) {
     centerX: x + width / 2,
     centerY: y + height / 2,
     rotation: label.rotation,
-    _wrapped
+    _wrapWidth
   };
 
 }

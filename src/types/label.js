@@ -78,6 +78,7 @@ LabelAnnotation.defaults = {
     side: 5,
     start: '50%',
   },
+  clip: undefined,
   color: 'black',
   content: null,
   display: true,
@@ -119,11 +120,11 @@ LabelAnnotation.defaultRoutes = {
   borderColor: 'color'
 };
 
-function getLabelSize({x, y, width, height, _wrapped, options}) {
+function getLabelSize({x, y, width, height, _wrapWidth, options}) {
   const hBorderWidth = options.borderWidth / 2;
   const padding = toPadding(options.padding);
   return {
-    _wrapped,
+    _wrapWidth,
     x: x + padding.left + hBorderWidth,
     y: y + padding.top + hBorderWidth,
     width: width - padding.left - padding.right - options.borderWidth,

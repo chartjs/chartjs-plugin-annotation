@@ -10,6 +10,7 @@ export const options: AnnotationOptions<'line'>[] = [
     borderDash: [2, 2],
     borderDashOffset: 1,
     borderWidth: 2,
+    clip: false,
     display: true,
     drawTime: 'beforeDraw',
     hitTolerance: 5,
@@ -87,6 +88,7 @@ export const options: AnnotationOptions<'line'>[] = [
       font: [{ size: 10 }, { weight: 'bold' }],
       width: '50%',
       height: 20,
+      clip: true,
       opacity: 0.5,
       textAlign: 'start',
       textStrokeColor: 'red',
@@ -136,6 +138,7 @@ export const options: AnnotationOptions<'line'>[] = [
     borderDash: () => [2, 2],
     borderDashOffset: () => 1,
     borderWidth: () => 2,
+    clip: () => undefined,
     display: () => true,
     drawTime: () => 'beforeDraw',
     hitTolerance: () => 5,
@@ -213,6 +216,7 @@ export const options: AnnotationOptions<'line'>[] = [
       font: () => [{ size: 10 }, { weight: 'bold' }],
       width: () => '50%',
       height: () => 20,
+      clip: () => undefined,
       opacity: () => 0.5,
       textAlign: () => 'start',
       textStrokeColor: () => 'red',
@@ -263,5 +267,14 @@ export const options: AnnotationOptions<'line'>[] = [
       start: () => ({ display: true }),
       end: () => ({ display: true })
     }
+  }, {
+    type: 'line',
+    xMin: new Date(0),
+    xMax: () => new Date(1000)
+  }, {
+    type: 'line',
+    scaleID: 'x',
+    value: new Date(0),
+    endValue: () => new Date(1000)
   }
 ];
