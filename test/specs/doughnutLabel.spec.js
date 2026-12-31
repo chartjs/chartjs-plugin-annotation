@@ -154,6 +154,9 @@ describe('Doughnut label annotation', function() {
         expect(centerX + labelRadius).toBeLessThanOrEqual(right + 0.001);
         expect(centerY + labelRadius).toBeLessThanOrEqual(bottom + 0.001);
         expect(Math.hypot(centerX - _centerX, centerY - _centerY) + labelRadius).toBeLessThanOrEqual(innerRadius + 0.001);
+        if (rotation === -80) {
+          expect(Math.hypot(centerX - _centerX, centerY - _centerY) + labelRadius).toBeCloseTo(innerRadius);
+        }
       });
     }
 
