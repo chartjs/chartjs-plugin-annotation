@@ -137,6 +137,7 @@ LineAnnotation.defaults = {
   borderDashOffset: 0,
   borderShadowColor: 'transparent',
   borderWidth: 2,
+  clip: undefined,
   curve: false,
   controlPoint: {
     y: '-50%'

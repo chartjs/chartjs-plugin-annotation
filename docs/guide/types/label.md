@@ -74,9 +74,9 @@ The following options are available for label annotations.
 | [`textStrokeWidth`](#styling) | `number` | Yes | `0`
 | [`width`](#general) | `number`\|`string` | Yes | `undefined`
 | [`xAdjust`](#general) | `number` | Yes | `0`
-| [`xValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`xValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 | [`yAdjust`](#general) | `number` | Yes | `0`
-| [`yValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`yValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 
 !!!include(./guide/types/_commonOptions.md)!!!
 
@@ -89,6 +89,7 @@ The 4 coordinates, xMin, xMax, yMin, yMax are optional. If not specified, the bo
 | Name | Description
 | ---- | ----
 | `adjustScaleRange` | Should the scale range be adjusted if this annotation is out of range.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`common.clip`](../configuration.md#common) option is used and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 | `content` | The content to show in the text annotation.
 | `display` | Whether or not this annotation is visible.
 | `drawTime` | See [drawTime](../options.md#draw-time).
@@ -133,6 +134,10 @@ The 4 coordinates, xMin, xMax, yMin, yMax are optional. If not specified, the bo
 | `textStrokeColor` | The color of the stroke around the text.
 | `textStrokeWidth` | Stroke width around the text.
 
+#### borderRadius
+
+If this value is a number, it is applied to all corners of the rectangle (topLeft, topRight, bottomLeft, bottomRight). If this value is an object, the `topLeft` property defines the top-left corners border radius. Similarly, the `topRight`, `bottomLeft`, and `bottomRight` properties can also be specified. Omitted corners have radius of 0.
+
 ### Position
 
 A position can be set in 2 different values types:
@@ -152,11 +157,9 @@ If this value is a string (possible options are `'start'`, `'center'`, `'end'` o
 
 If this value is an object, the `x` property defines the horizontal coordinate of the origin in the label and the `y` property defines the vertical one. Possible options for both properties are `'start'`, `'center'`, `'end'`, a string in percentage format. Omitted property have value of the default, `'center'`.
 
-To keep a side of a rotated label on the selected point, use the same value for `position` and `rotationOrigin`.
+To keep the same point of the label on the selected point when it is rotated, use the same value for `position` and `rotationOrigin`. For example, `{x: 'start'}` keeps the middle of the left side there.
 
-#### borderRadius
-
-If this value is a number, it is applied to all corners of the rectangle (topLeft, topRight, bottomLeft, bottomRight). If this value is an object, the `topLeft` property defines the top-left corners border radius. Similarly, the `topRight`, `bottomLeft`, and `bottomRight` properties can also be specified. Omitted corners have radius of 0.
+If `rotation` changes in an animated update, the origin is fixed in the final position, but not during the animation.
 
 ## Callout
 

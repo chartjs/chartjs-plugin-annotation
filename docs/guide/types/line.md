@@ -56,10 +56,10 @@ The following options are available for line annotations.
 | [`borderWidth`](#styling) | `number` | Yes | `2`
 | [`controlPoint`](#general) | `number` \| `string` \| `{x: number | string, y: number | string}` | Yes | `{y:'-50%'}`
 | [`curve`](#general) | `boolean` | Yes | `false`
-| [`endValue`](#positioning) | `number` | Yes | `undefined`
+| [`endValue`](#positioning) | `number` \| `string` \| `Date` | Yes | `undefined`
 | [`label`](#label) | `object` | Yes |
 | [`scaleID`](#positioning) | `string` | Yes | `undefined`
-| [`value`](#positioning) | `number` | Yes | `undefined`
+| [`value`](#positioning) | `number` \| `string` \| `Date` | Yes | `undefined`
 
 !!!include(./guide/types/_commonOptions.md)!!!
 
@@ -85,6 +85,7 @@ If `scaleID` is unset, then `xScaleID` and `yScaleID` are used to draw a line fr
 | Name | Description
 | ---- | ----
 | `adjustScaleRange` | Should the scale range be adjusted if this annotation is out of range.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`common.clip`](../configuration.md#common) option is used and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 | `controlPoint` | if `curve` is enabled, it configures the control point to drawn the curve, calculated in pixels. It can be set by a string in percentage format `'number%'` which are representing the percentage of the distance between the start and end point from the center.
 | `curve` | Whether or not a quadratic [Bézier curve](https://developer.mozilla.org/en-US/docs/Glossary/Bezier_curve) is drawn.
 | `display` | Whether or not this annotation is visible.
@@ -135,6 +136,7 @@ All of these options can be [Scriptable](../options.md#scriptable-options)
 | `borderShadowColor` | [`Color`](../options.md#color) | `'transparent'` | The color of border shadow of the box where the label is located. See [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/shadowColor).
 | `borderWidth` | `number` | `0` | The border line width (in pixels).
 | [`callout`](#callout) | `object` | | Can connect the label to the line. See [callout](#callout).
+| `clip` | `boolean` | `undefined` | Whether or not the label is clipped to the chart area. If `undefined`, the annotation `clip` is used.
 | [`color`](#fonts-and-colors) | [`Color`\|`Color[]`](../options#color) | `'#fff'` | Text color.
 | `content` | `string`\|`string[]`\|[`Image`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/Image)\|[`HTMLCanvasElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement) | `null` | The content to show in the label.
 | `display` | `boolean` | `false` | Whether or not the label is shown.

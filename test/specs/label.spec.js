@@ -154,6 +154,17 @@ describe('Label annotation', function() {
       }
     });
 
+    it('should pass the final center of the label to the init callback', function() {
+      const init = jasmine.createSpy('init');
+      const base = createLabel();
+      const element = createLabel({rotation: 90, rotationOrigin: 'start', init});
+      const {properties} = init.calls.mostRecent().args[0];
+      expect(properties.centerX).toBe(element.centerX);
+      expect(properties.centerY).toBe(element.centerY);
+      expect(properties.centerX).not.toBeCloseTo(base.centerX);
+      expect(properties.centerY).not.toBeCloseTo(base.centerY);
+    });
+
     it('should detect the events on the rotated label', function() {
       const base = createLabel();
       const element = createLabel({rotation: 90, rotationOrigin: 'start'});

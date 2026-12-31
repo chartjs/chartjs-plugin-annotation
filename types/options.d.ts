@@ -25,7 +25,7 @@ interface AnnotationHooks {
 }
 
 export type Scriptable<T, TContext> = T | ((ctx: TContext, options: AnnotationOptions) => T);
-export type ScaleValue = number | string;
+export type ScaleValue = number | string | Date;
 
 interface ShadowOptions {
   backgroundShadowColor?: Scriptable<Color, PartialEventContext>,
@@ -49,6 +49,7 @@ export interface CoreAnnotationOptions extends AnnotationEvents, ShadowOptions, 
   borderDash?: Scriptable<number[], PartialEventContext>,
   borderDashOffset?: Scriptable<number, PartialEventContext>,
   borderWidth?: Scriptable<number, PartialEventContext>,
+  clip?: Scriptable<boolean | undefined, PartialEventContext>,
   display?: Scriptable<boolean, PartialEventContext>,
   drawTime?: Scriptable<DrawTime, PartialEventContext>,
   hitTolerance?: Scriptable<number, PartialEventContext>,
@@ -99,10 +100,10 @@ export interface LineAnnotationOptions extends CoreAnnotationOptions {
   borderCapStyle?: Scriptable<CanvasLineCap, PartialEventContext>,
   curve?: Scriptable<boolean, PartialEventContext>,
   controlPoint?: Scriptable<number | string | ControlPointOptions, PartialEventContext>,
-  endValue?: Scriptable<number | string | undefined, PartialEventContext>,
+  endValue?: Scriptable<ScaleValue | undefined, PartialEventContext>,
   label?: LabelOptions,
   scaleID?: Scriptable<string | undefined, PartialEventContext>,
-  value?: Scriptable<number | string | undefined, PartialEventContext>
+  value?: Scriptable<ScaleValue | undefined, PartialEventContext>
 }
 
 export interface BoxAnnotationOptions extends CoreAnnotationOptions {

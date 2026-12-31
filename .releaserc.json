@@ -1,0 +1,14 @@
+{
+  "branches": ["master"],
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    ["@semantic-release/npm", { "tarballDir": "pack" }],
+    [
+      "@semantic-release/github",
+      {
+        "assets": ["dist/chartjs-plugin-annotation.cjs", "dist/chartjs-plugin-annotation.min.js", "pack/*.tgz"]
+      }
+    ]
+  ]
+}

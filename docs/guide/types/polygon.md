@@ -61,9 +61,9 @@ The following options are available for polygon annotations.
 | [`rotation`](#general) | `number` | Yes | `0`
 | [`sides`](#general) | `number` | Yes | `3`
 | [`xAdjust`](#general) | `number` | Yes | `0`
-| [`xValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`xValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 | [`yAdjust`](#general) | `number` | Yes | `0`
-| [`yValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`yValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 
 !!!include(./guide/types/_commonOptions.md)!!!
 
@@ -76,6 +76,7 @@ The 4 coordinates, xMin, xMax, yMin, yMax are optional. If not specified, the bo
 | Name | Description
 | ---- | ----
 | `adjustScaleRange` | Should the scale range be adjusted if this annotation is out of range.
+| `clip` | Whether or not this annotation is clipped to the chart area. If `undefined`, the [`common.clip`](../configuration.md#common) option is used and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 | `display` | Whether or not this annotation is visible.
 | `drawTime` | See [drawTime](../options.md#draw-time).
 | `hitTolerance` | Amount of pixels to interact with annotations within some distance of the mouse point.
