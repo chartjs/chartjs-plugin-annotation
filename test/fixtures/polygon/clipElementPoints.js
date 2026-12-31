@@ -30,8 +30,8 @@ module.exports = {
               borderColor: 'blue',
               borderWidth: 2,
               point: {
-                radius: 5,
-                backgroundColor: 'white',
+                radius: 8,
+                backgroundColor: 'black',
                 borderColor: 'black'
               }
             },
@@ -44,8 +44,8 @@ module.exports = {
               borderColor: 'blue',
               borderWidth: 2,
               point: {
-                radius: 5,
-                backgroundColor: 'white',
+                radius: 8,
+                backgroundColor: 'black',
                 borderColor: 'black'
               }
             },
@@ -60,8 +60,8 @@ module.exports = {
               borderWidth: 2,
               point: {
                 clip: true,
-                radius: 5,
-                backgroundColor: 'white',
+                radius: 8,
+                backgroundColor: 'black',
                 borderColor: 'black'
               }
             }
