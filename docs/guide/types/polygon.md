@@ -119,7 +119,7 @@ Polygon consists of points. These points are actually [Point Annotations](point)
 
 If the `clip` option of the points is `undefined`, the [`common.clip`](../configuration.md#common) option is used, then the `clip` option of the polygon and then the [`clip`](../configuration.md#top-level-options) option of the plugin.
 
-Namespace: `options.annotations[annotationID].point`, it defines options for the callout on the annotation label.
+Namespace: `options.annotations[annotationID].point`, it defines options for the points of the polygon.
 
 ```js chart-editor
 /* <block:options:0> */
