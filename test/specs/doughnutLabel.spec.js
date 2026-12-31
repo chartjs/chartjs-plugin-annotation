@@ -189,6 +189,8 @@ describe('Doughnut label annotation', function() {
         expect(element._radius).toBe(0);
         expect(labelRadius).toBe(0);
       }
+      const {innerRadius} = createLabel(360, {spacing: 0});
+      expect(createLabel(360, {spacing: innerRadius + 1}).element._radius).toBe(0);
     });
   });
 });
