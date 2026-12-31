@@ -5,11 +5,11 @@ import {invokeHook, elementHooks, updateHooks} from './hooks';
 import {adjustScaleRange, verifyScaleOptions} from './scale';
 import {updateElements, resolveType, isIndexable} from './elements';
 import {getElements} from './interaction';
-import {annotationTypes} from './types';
+import {annotationTypes, elementFallbacks} from './types';
 import {requireVersion} from './helpers';
 import {version} from '../package.json';
 
-const chartStates = new Map();
+const chartStates = new WeakMap();
 const isNotDoughnutLabel = annotation => annotation.type !== 'doughnutLabel';
 const hooks = eventHooks.concat(elementHooks);
 
@@ -23,14 +23,21 @@ export default {
   },
 
   afterRegister() {
-    Chart.register(annotationTypes);
+    if (Chart.registry.plugins.get(this.id) === this) {
+      Chart.register(annotationTypes);
+    }
   },
 
   afterUnregister() {
-    Chart.unregister(annotationTypes);
+    if (Chart.registry.plugins.get(this.id) !== this) {
+      const owned = Object.values(annotationTypes).filter(type => Chart.registry.elements.get(type.id) === type);
+      if (owned.length) {
+        Chart.unregister(...owned);
+      }
+    }
   },
 
-  beforeInit(chart) {
+  start(chart) {
     chartStates.set(chart, {
       annotations: [],
       elements: [],
@@ -103,7 +110,7 @@ export default {
     }
   },
 
-  afterDestroy(chart) {
+  stop(chart) {
     chartStates.delete(chart);
   },
 
@@ -143,6 +150,7 @@ export default {
   },
 
   descriptors: {
+    elements: elementFallbacks,
     _indexable: false,
     _scriptable: (prop) => !hooks.includes(prop) && prop !== 'init',
     annotations: {
