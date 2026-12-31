@@ -93,6 +93,64 @@ describe('Initial animation', function() {
 
     });
 
+    it(`should not restart the initial animation at update in ${type} annotation`, function(done) {
+      const property = types[type];
+      const getElement = function(chart) {
+        const element = window.getAnnotationElements(chart)[0];
+        return type === 'polygon' ? element.elements[0] : element;
+      };
+      let completed = false;
+
+      const chart = window.acquireChart({
+        type: 'scatter',
+        options: {
+          animation: {
+            duration: 50,
+            onComplete() {
+              if (completed) {
+                return;
+              }
+              completed = true;
+              const value = getElement(chart)[property];
+              chart.update();
+              expect(value).toBeGreaterThan(0);
+              expect(getElement(chart)[property]).toBe(value);
+              done();
+            }
+          },
+          scales: {
+            x: {
+              display: false,
+              min: 0,
+              max: 10
+            },
+            y: {
+              display: false,
+              min: 0,
+              max: 10
+            }
+          },
+          plugins: {
+            legend: false,
+            annotation: {
+              annotations: [{
+                type,
+                xMin: 4,
+                yMin: 4,
+                xMax: 6,
+                yMax: 6,
+                radius: 40,
+                borderWidth: 0,
+                init: true
+              }]
+            }
+          }
+        }
+      });
+
+      expect(getElement(chart)[property]).not.toBe(getElement(chart).getProps([property], true)[property]);
+    });
+
     it(`should not update the position in ${type} annotation`, function(done) {
 
       const chartConfig = {

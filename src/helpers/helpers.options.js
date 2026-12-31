@@ -10,7 +10,7 @@ const pointAppering = (centerX, centerY) => ({centerX, centerY, radius: 0, width
 const defaultInitAnimation = {
   box: (properties) => boxAppering(properties.centerX, properties.centerY),
   doughnutLabel: (properties) => boxAppering(properties.centerX, properties.centerY),
-  ellipse: (properties) => ({centerX: properties.centerX, centerY: properties.centerX, radius: 0, width: 0, height: 0}),
+  ellipse: (properties) => pointAppering(properties.centerX, properties.centerY),
   label: (properties) => boxAppering(properties.centerX, properties.centerY),
   line: (properties) => boxAppering(properties.x, properties.y),
   point: (properties) => pointAppering(properties.centerX, properties.centerY),

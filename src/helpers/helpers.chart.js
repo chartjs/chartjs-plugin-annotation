@@ -174,7 +174,6 @@ export function resolveLineProperties(chart, options) {
 /**
  * @param {Chart} chart
  * @param {CoreAnnotationOptions} options
- * @param {boolean} [centerBased=false]
  * @returns {AnnotationBoxModel}
  */
 export function resolveBoxAndLabelProperties(chart, options) {

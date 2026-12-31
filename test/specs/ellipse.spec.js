@@ -3,6 +3,153 @@ describe('Ellipse annotation', function() {
 
   const rotated = window.helpers.rotated;
 
+  it('should start the initial animation from the center', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              ellipse: {
+                type: 'ellipse',
+                xMin: 1,
+                xMax: 3,
+                yMin: 1,
+                yMax: 3,
+                init: true,
+                label: {
+                  display: true,
+                  content: ['first line', 'second line']
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+    const [ellipse] = window.getAnnotationElements(chart);
+    const center = ellipse.getProps(['centerX', 'centerY'], true);
+
+    expect(center.centerX).not.toBe(center.centerY);
+    expect(ellipse.width).toBe(0);
+    expect(ellipse.height).toBe(0);
+    expect(ellipse.centerX).toBe(center.centerX);
+    expect(ellipse.centerY).toBe(center.centerY);
+    expect(ellipse.label.width).toBe(0);
+    expect(ellipse.label.height).toBe(0);
+    expect(ellipse.label.x).toBe(center.centerX);
+    expect(ellipse.label.y).toBe(center.centerY);
+  });
+
+  it('should not move the label when init does not set the size', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              ellipse: {
+                type: 'ellipse',
+                xMin: 1,
+                xMax: 3,
+                yMin: 1,
+                yMax: 3,
+                init: () => ({centerY: 0}),
+                label: {
+                  display: true,
+                  content: 'label'
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+    const [ellipse] = window.getAnnotationElements(chart);
+
+    expect(ellipse.centerY).toBe(0);
+    expect(ellipse.label).toBeDefined();
+    expect(ellipse.label.y).not.toBe(0);
+  });
+
+  it('should start the label from the center when init sets only the size', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              ellipse: {
+                type: 'ellipse',
+                xMin: 1,
+                xMax: 3,
+                yMin: 1,
+                yMax: 3,
+                init: () => ({width: 0, height: 0}),
+                label: {
+                  display: true,
+                  content: 'label'
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+    const [ellipse] = window.getAnnotationElements(chart);
+    const center = ellipse.getProps(['centerX', 'centerY'], true);
+
+    expect(ellipse.width).toBe(0);
+    expect(ellipse.height).toBe(0);
+    expect(ellipse.label.x).toBe(center.centerX);
+    expect(ellipse.label.y).toBe(center.centerY);
+  });
+
   describe('inRange', function() {
 
     for (const rotation of [0, 45, 90, 135, 180, 225, 270, 315]) {
