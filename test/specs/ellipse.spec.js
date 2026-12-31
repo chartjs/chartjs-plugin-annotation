@@ -69,6 +69,32 @@ describe('Ellipse annotation', function() {
       });
     }
 
+    it('should start the label at the center when init is set', function() {
+      const chart = window.scatterChart(10, 10, [{
+        type: 'ellipse',
+        xMin: 1,
+        xMax: 9,
+        yMin: 1,
+        yMax: 9,
+        init: true,
+        label: {
+          display: true,
+          content: ['a longer label', 'two lines']
+        }
+      }]);
+      const element = window.getAnnotationElements(chart)[0];
+      const label = element.elements[0];
+      const {centerX, centerY} = element;
+
+      expect(element.x).withContext('the ellipse itself has no box').toBeUndefined();
+      expect(label.x).toBeCloseTo(centerX, 5);
+      expect(label.y).toBeCloseTo(centerY, 5);
+      expect(label.x2).toBeCloseTo(centerX, 5);
+      expect(label.y2).toBeCloseTo(centerY, 5);
+      expect(label.width).toBe(0);
+      expect(label.height).toBe(0);
+    });
+
     it('should refurn false for zero width/height ellipse', function() {
       const chart = window.scatterChart(10, 10, [
         {type: 'ellipse', xMin: 1, xMax: 1, yMin: 1, yMax: 1},
