@@ -1,4 +1,5 @@
 import {defaults} from 'chart.js';
+import {isFunction, merge, resolveObjectKey} from 'chart.js/helpers';
 import BoxAnnotation from './box';
 import DoughnutLabelAnnotation from './doughnutLabel';
 import LineAnnotation from './line';
@@ -35,8 +36,19 @@ export {
  * - element defaults (defaults.elements.lineAnnotation)
  * - annotation plugin defaults (defaults.plugins.annotation, this is what we are registering here)
  */
-Object.keys(annotationTypes).forEach(key => {
-  defaults.describe(`elements.${annotationTypes[key].id}`, {
-    _fallback: 'plugins.annotation.common'
-  });
+export const elementFallbacks = {};
+Object.values(annotationTypes).forEach(type => {
+  type.descriptors = {...type.descriptors, _fallback: 'plugins.annotation.common'};
+
+  // ESM and CommonJS can have separate registries. Resolve missing element
+  // defaults through the plugin without registering classes in another Chart.
+  const fallback = merge({}, [type.defaults, type.descriptors]);
+  for (const [name, route] of Object.entries(type.defaultRoutes)) {
+    fallback[name] = (ctx, options) => {
+      const hostDefaults = ctx && ctx.chart && ctx.chart.constructor.defaults;
+      const value = resolveObjectKey(hostDefaults || defaults, route);
+      return hostDefaults && isFunction(value) ? value(ctx, options) : value;
+    };
+  }
+  elementFallbacks[type.id] = fallback;
 });
