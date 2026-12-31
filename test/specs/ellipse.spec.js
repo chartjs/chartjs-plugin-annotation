@@ -56,6 +56,52 @@ describe('Ellipse annotation', function() {
     expect(ellipse.label.y).toBe(center.centerY);
   });
 
+  it('should not move the label when init does not set the size', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              ellipse: {
+                type: 'ellipse',
+                xMin: 1,
+                xMax: 3,
+                yMin: 1,
+                yMax: 3,
+                init: () => ({centerY: 0}),
+                label: {
+                  display: true,
+                  content: 'label'
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+    const [ellipse] = window.getAnnotationElements(chart);
+
+    expect(ellipse.centerY).toBe(0);
+    expect(ellipse.label).toBeDefined();
+    expect(ellipse.label.y).not.toBe(0);
+  });
+
   describe('inRange', function() {
 
     for (const rotation of [0, 45, 90, 135, 180, 225, 270, 315]) {

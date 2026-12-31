@@ -174,18 +174,16 @@ export function resolveLineProperties(chart, options) {
 /**
  * @param {Chart} chart
  * @param {CoreAnnotationOptions} options
- * @param {boolean} [centerBased=false]
  * @returns {AnnotationBoxModel}
  */
 export function resolveBoxAndLabelProperties(chart, options) {
   const properties = resolveBoxProperties(chart, options);
-  const initProperties = initAnimationProperties(chart, properties, options);
-  properties.initProperties = initProperties;
+  properties.initProperties = initAnimationProperties(chart, properties, options);
   properties.elements = [{
     type: 'label',
     optionScope: 'label',
     properties: resolveLabelElementProperties(chart, properties, options),
-    initProperties: initProperties && {x: initProperties.centerX, y: initProperties.centerY, ...initProperties}
+    initProperties: properties.initProperties
   }];
   return properties;
 }

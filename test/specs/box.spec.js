@@ -186,4 +186,49 @@ describe('Box annotation', function() {
       }
     });
   });
+
+  it('should not move the label when init sets only the center', function() {
+    const chart = window.acquireChart({
+      type: 'scatter',
+      options: {
+        animation: {
+          duration: 1000
+        },
+        scales: {
+          x: {
+            display: false,
+            min: 0,
+            max: 10
+          },
+          y: {
+            display: false,
+            min: 0,
+            max: 10
+          }
+        },
+        plugins: {
+          annotation: {
+            annotations: {
+              box: {
+                type: 'box',
+                xMin: 1,
+                xMax: 3,
+                yMin: 1,
+                yMax: 3,
+                init: () => ({centerY: 0}),
+                label: {
+                  display: true,
+                  content: 'label'
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+    const [box] = window.getAnnotationElements(chart);
+
+    expect(box.label).toBeDefined();
+    expect(box.label.y).not.toBe(0);
+  });
 });

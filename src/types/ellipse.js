@@ -43,7 +43,12 @@ export default class EllipseAnnotation extends Element {
   }
 
   resolveElementProperties(chart, options) {
-    return resolveBoxAndLabelProperties(chart, options);
+    const properties = resolveBoxAndLabelProperties(chart, options);
+    const {initProperties} = properties;
+    if (initProperties && initProperties.width === 0 && initProperties.height === 0) {
+      properties.elements[0].initProperties = {x: initProperties.centerX, y: initProperties.centerY, ...initProperties};
+    }
+    return properties;
   }
 
 }
