@@ -3,7 +3,7 @@
 // emulated Chrome is far slower than the 2 minute default allows.
 //
 // Destructive: only run directly inside the container, which works on a throwaway
-// copy. measure.js imports the helpers and handles restoring the host checkout.
+// copy. measure.js imports the helpers and makes a copy of its own for the host.
 import fs from 'fs';
 import path from 'path';
 import {pathToFileURL} from 'url';
@@ -28,8 +28,8 @@ export function writeTolerance(file, value) {
     : src.replace(/^module\.exports = \{$/m, `module.exports = {\n${line}`));
 }
 
-export function forceZeroTolerance() {
-  fixtureFiles().forEach(file => writeTolerance(file, 0));
+export function forceZeroTolerance(root) {
+  fixtureFiles(path.join(root, 'test/fixtures')).forEach(file => writeTolerance(file, 0));
 }
 
 export function relaxKarmaTimeouts() {
@@ -46,6 +46,6 @@ export function relaxKarmaTimeouts() {
 
 // Self-executes only when run as a script, never when imported.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  forceZeroTolerance();
+  forceZeroTolerance('.');
   relaxKarmaTimeouts();
 }

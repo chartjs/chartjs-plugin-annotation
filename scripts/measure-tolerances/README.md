@@ -20,8 +20,11 @@ npm run measure-tolerances             # report what would change
 npm run measure-tolerances -- --apply  # write the derived values
 ```
 
-Requires Docker. `test/fixtures` must be clean — the fixtures are temporarily
-rewritten and then restored with `git checkout`.
+Requires Docker. The image is rebuilt on every run, so that Linux is measured
+with the browsers that are current now, not the ones from an earlier build. The
+output and `tolerances.report.json` name the browser versions that were measured.
+
+The measuring runs use temporary copies; only `--apply` changes the checkout.
 
 Host browsers default to `chrome,firefox`; override with
 `-- --host-browsers=firefox` if you only have one installed.
@@ -47,6 +50,9 @@ makes them loose.
 
 The trade-off is deliberate: a host browser update will redden local runs
 without affecting CI, and re-measuring is cheap.
+
+A run is rejected, and nothing is derived from it, unless every requested browser
+ran all specs and every failed fixture reported its delta.
 
 ## Why the container is emulated
 
