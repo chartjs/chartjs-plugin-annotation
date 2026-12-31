@@ -1,5 +1,5 @@
 import {Element, DoughnutController} from 'chart.js';
-import {drawLabel, measureLabelSize, translate, shouldFit, inLabelRange, getElementCenterPoint, measureLabelRectangle, setBorderStyle, initAnimationProperties} from '../helpers';
+import {drawLabel, measureLabelSize, translate, shouldFit, inLabelRange, getElementCenterPoint, measureLabelRectangle, setBorderStyle, initAnimationProperties, clamp} from '../helpers';
 import {TAU, getAngleFromPoint} from 'chart.js/helpers';
 
 export default class DoughnutLabelAnnotation extends Element {
@@ -132,14 +132,15 @@ function getControllerMeta({chartArea}, options, meta) {
     top: Math.max(y - innerRadius, top),
     bottom: Math.min(y + innerRadius, bottom)
   };
-  const point = {
+  const space = options.spacing + options.borderWidth / 2;
+  const center = {
     x: (square.left + square.right) / 2,
     y: (square.top + square.bottom) / 2
   };
-  const space = options.spacing + options.borderWidth / 2;
-  const _radius = innerRadius - space;
-  const _counterclockwise = point.y > y;
+  const _counterclockwise = center.y > y;
   const side = _counterclockwise ? top + space : bottom - space;
+  const hiddenSize = _counterclockwise ? side - y : y - side;
+  const _radius = innerRadius - space > hiddenSize ? Math.max(innerRadius - space, 0) : 0;
   const angles = getAngles(side, x, y, _radius);
   const controllerMeta = {
     _centerX: x,
@@ -148,16 +149,35 @@ function getControllerMeta({chartArea}, options, meta) {
     _counterclockwise,
     ...angles
   };
+  const {point, radius} = getInscribedCircle({x, y}, innerRadius, square);
   return {
     controllerMeta,
-    point,
-    radius: Math.min(innerRadius, Math.min(square.right - square.left, square.bottom - square.top) / 2)
+    point: options.autoFit ? point : center,
+    radius: Math.max(radius - space, 0)
+  };
+}
+
+function getInscribedCircle({x, y}, innerRadius, {left, top, right, bottom}) {
+  const distanceX = Math.min(x - left, right - x);
+  const distanceY = Math.min(y - top, bottom - y);
+  const min = Math.min(distanceX, distanceY);
+  const max = Math.max(distanceX, distanceY);
+  let radius = (innerRadius + min) / 2;
+  if (radius > max) {
+    radius = min + max - innerRadius + Math.sqrt(2 * (innerRadius - min) * (innerRadius - max));
+  }
+  radius = Math.max(Math.min(radius, (right - left) / 2, (bottom - top) / 2), 0);
+  return {
+    point: {
+      x: clamp(x, left + radius, right - radius),
+      y: clamp(y, top + radius, bottom - radius)
+    },
+    radius
   };
 }
 
 function getFitRatio({width, height}, radius) {
-  const hypo = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
-  return (radius * 2) / hypo;
+  return (radius * 2) / Math.hypot(width, height);
 }
 
 function getAngles(y, centerX, centerY, radius) {

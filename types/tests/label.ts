@@ -45,6 +45,7 @@ export const options: AnnotationOptions<'label'>[] = [
     padding: { top: 1, left: 2, right: 3, bottom: 4 },
     position: { x: 'start', y: '20%' },
     rotation: 45,
+    rotationOrigin: { x: 'start', y: '25%' },
     callout: {
       borderColor: 'red',
       borderDash: [2, 2],
@@ -102,6 +103,7 @@ export const options: AnnotationOptions<'label'>[] = [
     padding: () => ({ top: 1, left: 2, right: 3, bottom: 4 }),
     position: () => ({ x: 'start', y: '20%' }),
     rotation: () => 45,
+    rotationOrigin: () => 'end',
     callout: {
       borderColor: () => 'red',
       borderDash: () => [2, 2],

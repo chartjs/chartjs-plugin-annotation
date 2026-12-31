@@ -76,24 +76,24 @@ export default {
     updateHooks(chart, state, options);
   },
 
-  beforeDatasetsDraw(chart, _args, options) {
-    draw(chart, 'beforeDatasetsDraw', options.clip);
+  beforeDatasetsDraw(chart) {
+    draw(chart, 'beforeDatasetsDraw');
   },
 
-  afterDatasetsDraw(chart, _args, options) {
-    draw(chart, 'afterDatasetsDraw', options.clip);
+  afterDatasetsDraw(chart) {
+    draw(chart, 'afterDatasetsDraw');
   },
 
-  beforeDatasetDraw(chart, _args, options) {
-    draw(chart, _args.index, options.clip);
+  beforeDatasetDraw(chart, _args) {
+    draw(chart, _args.index);
   },
 
-  beforeDraw(chart, _args, options) {
-    draw(chart, 'beforeDraw', options.clip);
+  beforeDraw(chart) {
+    draw(chart, 'beforeDraw');
   },
 
-  afterDraw(chart, _args, options) {
-    draw(chart, 'afterDraw', options.clip);
+  afterDraw(chart) {
+    draw(chart, 'afterDraw');
   },
 
   beforeEvent(chart, args, options) {
@@ -164,7 +164,7 @@ export default {
   additionalOptionScopes: ['']
 };
 
-function draw(chart, caller, clip) {
+function draw(chart, caller) {
   const {ctx, chartArea} = chart;
 
   if (!chartArea) {
@@ -173,6 +173,7 @@ function draw(chart, caller, clip) {
 
   const state = chartStates.get(chart);
 
+  const clip = getClip(chart);
   let clipped = false;
 
   const drawableElements = getDrawableElements(state.visibleElements, caller).sort((a, b) => a.element.options.z - b.element.options.z);
@@ -192,6 +193,11 @@ function draw(chart, caller, clip) {
   if (clipped) {
     unclipArea(ctx);
   }
+}
+
+function getClip({options}) {
+  const {annotation} = options.plugins;
+  return valueOrDefault(annotation && annotation.clip, true);
 }
 
 function getDrawableElements(elements, caller) {

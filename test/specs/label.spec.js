@@ -108,6 +108,73 @@ describe('Label annotation', function() {
     }
   });
 
+  describe('rotationOrigin', function() {
+    const createLabel = (options) => {
+      const chart = window.scatterChart(10, 10, {test: {type: 'label', xValue: 5, yValue: 5, content: 'This is my text', ...options}});
+      return window.getAnnotationElements(chart)[0];
+    };
+    const origins = [
+      {rotationOrigin: 'start', x: 0, y: 0},
+      {rotationOrigin: 'center', x: 0.5, y: 0.5},
+      {rotationOrigin: 'end', x: 1, y: 1},
+      {rotationOrigin: '25%', x: 0.25, y: 0.25},
+      {rotationOrigin: {x: 'start'}, x: 0, y: 0.5},
+      {rotationOrigin: {y: 'end'}, x: 0.5, y: 1},
+      {rotationOrigin: {x: 'end', y: '10%'}, x: 1, y: 0.1}
+    ];
+
+    for (const {rotationOrigin, x, y} of origins) {
+      for (const rotation of [0, 45, 90, 180, 270, -30]) {
+        const context = `rotationOrigin ${JSON.stringify(rotationOrigin)}, rotation ${rotation}`;
+
+        it(`should keep the origin fixed, ${context}`, function() {
+          const base = createLabel({borderWidth: 2, xAdjust: 20, yAdjust: -10});
+          const element = createLabel({borderWidth: 2, xAdjust: 20, yAdjust: -10, rotation, rotationOrigin});
+          const point = rotated({x: element.x + element.width * x, y: element.y + element.height * y}, element.getCenterPoint(), rotation / 180 * Math.PI);
+          expect(point.x).toBeCloseTo(base.x + base.width * x);
+          expect(point.y).toBeCloseTo(base.y + base.height * y);
+          expect(element.x2 - element.x).toBeCloseTo(base.width);
+          expect(element.y2 - element.y).toBeCloseTo(base.height);
+          expect(element.centerX).toBeCloseTo((element.x + element.x2) / 2);
+          expect(element.centerY).toBeCloseTo((element.y + element.y2) / 2);
+          expect(element.pointX).toBe(base.pointX);
+          expect(element.pointY).toBe(base.pointY);
+        });
+      }
+    }
+
+    it('should not move the label by default', function() {
+      const props = ['x', 'y', 'x2', 'y2', 'width', 'height', 'centerX', 'centerY'];
+      const base = createLabel();
+      for (const options of [{rotation: 45}, {rotation: 45, rotationOrigin: undefined}, {rotation: null, rotationOrigin: 'start'}, {rotation: () => undefined, rotationOrigin: 'start'}]) {
+        const element = createLabel(options);
+        for (const prop of props) {
+          expect(element[prop]).withContext(prop).toBe(base[prop]);
+        }
+      }
+    });
+
+    it('should pass the final center of the label to the init callback', function() {
+      const init = jasmine.createSpy('init');
+      const base = createLabel();
+      const element = createLabel({rotation: 90, rotationOrigin: 'start', init});
+      const {properties} = init.calls.mostRecent().args[0];
+      expect(properties.centerX).toBe(element.centerX);
+      expect(properties.centerY).toBe(element.centerY);
+      expect(properties.centerX).not.toBeCloseTo(base.centerX);
+      expect(properties.centerY).not.toBeCloseTo(base.centerY);
+    });
+
+    it('should detect the events on the rotated label', function() {
+      const base = createLabel();
+      const element = createLabel({rotation: 90, rotationOrigin: 'start'});
+      expect(element.inRange(base.x - base.height / 2, base.y + base.width / 2)).toBe(true);
+      expect(element.inRange(base.x - base.height / 2, base.y + base.width - 1)).toBe(true);
+      expect(element.inRange(base.x - base.height / 2, base.y + base.width + 1)).toBe(false);
+      expect(element.inRange(base.centerX, base.centerY)).toBe(false);
+    });
+  });
+
   describe('interaction', function() {
     const outer = {
       type: 'label',
