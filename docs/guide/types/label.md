@@ -73,9 +73,9 @@ The following options are available for label annotations.
 | [`textStrokeWidth`](#styling) | `number` | Yes | `0`
 | [`width`](#general) | `number`\|`string` | Yes | `undefined`
 | [`xAdjust`](#general) | `number` | Yes | `0`
-| [`xValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`xValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 | [`yAdjust`](#general) | `number` | Yes | `0`
-| [`yValue`](#general) | `number` \| `string` | Yes | `undefined`
+| [`yValue`](#general) | `number` \| `string` \| `Date` | Yes | `undefined`
 
 <!--@include: @/guide/types/_commonOptions.md-->
 

@@ -267,5 +267,14 @@ export const options: AnnotationOptions<'line'>[] = [
       start: () => ({ display: true }),
       end: () => ({ display: true })
     }
+  }, {
+    type: 'line',
+    xMin: new Date(0),
+    xMax: () => new Date(1000)
+  }, {
+    type: 'line',
+    scaleID: 'x',
+    value: new Date(0),
+    endValue: () => new Date(1000)
   }
 ];

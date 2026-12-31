@@ -23,6 +23,9 @@ export default class EllipseAnnotation extends Element {
 
   draw(ctx) {
     const {width, height, centerX, centerY, options} = this;
+    if (width < 0 || height < 0) {
+      return;
+    }
     ctx.save();
     translate(ctx, this.getCenterPoint(), options.rotation);
     setShadowStyle(ctx, this.options);
